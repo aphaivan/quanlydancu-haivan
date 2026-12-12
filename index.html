@@ -2186,7 +2186,15 @@
                 try {
                     localStorage.removeItem('hai_van_sig_v1');
                 } catch (e) {}
+                const sigFileInput = document.getElementById('invSigFile');
+                if (sigFileInput)
+                    sigFileInput.value = '';
                 updateSignatureUI();
+                renderInvitePreview();
+                showToast('Đã xóa ảnh chữ ký số.');
+            }
+
+            function initInviteSignature() {
                 try {
                     const savedSig = localStorage.getItem('hai_van_sig_v1');
                     if (savedSig)
@@ -2196,9 +2204,14 @@
                 const sigFileInput = document.getElementById('invSigFile');
                 if (sigFileInput) {
                     sigFileInput.addEventListener('change', (e) => {
-                        const file = e.target.files[0];
+                        const file = e.target.files && e.target.files[0];
                         if (!file)
                             return;
+                        if (!file.type.startsWith('image/')) {
+                            showToast('Vui lòng chọn tệp hình ảnh (PNG, JPG...).');
+                            e.target.value = '';
+                            return;
+                        }
                         const reader = new FileReader();
                         reader.onload = (evt) => {
                             inviteSignatureDataUrl = evt.target.result;
@@ -2210,13 +2223,15 @@
                             showToast('Đã chèn chữ ký số vào thư mời.');
                         }
                         ;
+                        reader.onerror = () => {
+                            showToast('Không thể đọc tệp ảnh chữ ký số.');
+                        }
+                        ;
                         reader.readAsDataURL(file);
                         e.target.value = '';
                     }
                     );
                 }
-                renderInvitePreview();
-                showToast('Đã xóa ảnh chữ ký số.');
             }
 
             function resetInviteForm() {
@@ -2426,6 +2441,7 @@
                     }
                     );
                 }
+                initInviteSignature();
                 renderInvitePreview();
                 if (typeof lucide !== 'undefined')
                     lucide.createIcons();
