@@ -104,6 +104,7 @@
                         <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Dân cư Ấp Hải Vân</h1>
                         <p class="text-xs text-slate-500 truncate">
                             Xã Long Hải, TP. Hồ Chí Minh • <span id="headerCount" class="font-semibold text-indigo-600">0</span> nhân khẩu
+                        
                         </p>
                     </div>
                 </div>
@@ -439,6 +440,7 @@
                             <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                             Xuất Excel nhóm này
           
+                        
                         </button>
                     </div>
                     <div class="overflow-x-auto max-h-[460px]">
@@ -900,7 +902,7 @@
                         vneid2: r[29] || '',
                         thietBiTM: r[30] || '',
                         tinhTrangKS: r[31] || '',
-                        ghiChu: r[31] || ''
+                        ghiChu: ''
                     };
                 }
                 );
@@ -2057,7 +2059,7 @@
                     vneid2: document.getElementById('fVneid2').value,
                     thietBiTM: document.getElementById('fThietBiTM').value.trim(),
                     tinhTrangKS,
-                    ghiChu: tinhTrangKS
+                    ghiChu: ''
                 };
                 if (idx >= 0) {
                     allResidents[idx] = record;
@@ -2257,7 +2259,7 @@
                                 vneid2: getCol(['vneid']),
                                 thietBiTM: getCol(['thiet bi thong minh']),
                                 tinhTrangKS,
-                                ghiChu: tinhTrangKS || getCol(['ghi chu'])
+                                ghiChu: getCol(['ghi chu'])
                             };
                         }
                         ).filter(r => r.hoTen);
@@ -2714,6 +2716,10 @@
                 printWrap.style.padding = '0';
 
                 const pages = Array.from(area.querySelectorAll('.invite-page'));
+                if (pages.length === 0) {
+                    showToast('Chưa có thư mời để xuất PDF. Vui lòng kiểm tra chế độ và thông tin người nhận.');
+                    return;
+                }
                 pages.forEach( (p) => {
                     const pClone = p.cloneNode(true);
                     pClone.style.border = 'none';
