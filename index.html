@@ -73,6 +73,10 @@
                 font-variant-numeric: tabular-nums;
             }
 
+            body.role-viewer .admin-only {
+                display: none !important;
+            }
+
             ::-webkit-scrollbar {
                 width: 6px;
                 height: 6px;
@@ -125,21 +129,21 @@
                 </nav>
                 <!-- Actions -->
                 <div class="flex items-center gap-2 shrink-0">
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+                    <label id="btnImportExcel" class="admin-only cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
                         <i data-lucide="upload" class="w-4 h-4 text-slate-500"></i>
                         <span class="hidden sm:inline">Nhập Excel</span>
                         <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" class="hidden"/>
                     </label>
-                    <button onclick="exportExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+                    <button id="btnExportExcel" onclick="exportExcel()" class="admin-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Xuất Excel</span>
                     </button>
-                    <button onclick="openPersonModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+                    <button id="btnAddPerson" onclick="openPersonModal()" class="admin-only inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
                         <i data-lucide="user-plus" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Thêm mới</span>
                     </button>
-                    <button id="adminMenuBtn" type="button" onclick="openAdminModal()" title="Quản trị & Bảo mật Admin" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium transition">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <button id="adminMenuBtn" type="button" onclick="openAdminModal()" title="Quản trị & Bảo mật" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium transition">
+                        <i id="headerRoleIcon" data-lucide="shield-check" class="w-4 h-4"></i>
                         <span id="headerAdminName" class="hidden lg:inline">Admin</span>
                     </button>
                     <button id="lockAppBtn" type="button" onclick="lockApp()" title="Khóa màn hình" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-600 text-xs sm:text-sm font-medium transition">
@@ -224,7 +228,7 @@
                             <span>Hiện cả hộ khi tìm kiếm</span>
                         </label>
                     </div>
-                    <button onclick="confirmRestoreDefault()" class="text-slate-400 hover:text-rose-600 underline transition">Khôi phục dữ liệu gốc</button>
+                    <button onclick="confirmRestoreDefault()" class="admin-only text-slate-400 hover:text-rose-600 underline transition">Khôi phục dữ liệu gốc</button>
                 </div>
             </section>
             <!-- TAB 1: OVERVIEW & CHARTS -->
@@ -641,7 +645,7 @@
                 <i data-lucide="mail" class="w-5 h-5"></i>
                 <span class="text-[11px]">Thư mời</span>
             </button>
-            <button type="button" onclick="openPersonModal()" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-600 font-medium">
+            <button type="button" onclick="openPersonModal()" class="admin-only flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-600 font-medium">
                 <i data-lucide="user-plus" class="w-5 h-5"></i>
                 <span class="text-[11px]">Thêm mới</span>
             </button>
@@ -849,7 +853,7 @@
                             <i data-lucide="mail" class="w-4 h-4"></i>
                             <span>Tạo thư mời hộ này</span>
                         </button>
-                        <button type="button" onclick="exportCurrentHousehold()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
+                        <button type="button" onclick="exportCurrentHousehold()" class="admin-only inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">
                             <i data-lucide="download" class="w-4 h-4"></i>
                             <span>Xuất Excel hộ này</span>
                         </button>
@@ -921,10 +925,11 @@
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
-                <div class="px-5 pt-3 border-b border-slate-200 flex items-center gap-1 bg-white">
-                    <button type="button" id="adminTabBtnAccount" onclick="switchAdminTab('account')" class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-indigo-600 text-indigo-700">Tài khoản & Mật khẩu</button>
-                    <button type="button" id="adminTabBtnSecurity" onclick="switchAdminTab('security')" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Bảo mật & Quyền riêng tư</button>
-                    <button type="button" id="adminTabBtnLogs" onclick="switchAdminTab('logs')" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Nhật ký (<span id="auditLogCount">0</span>)</button>
+                <div id="adminModalTabsBar" class="admin-only px-5 pt-3 border-b border-slate-200 flex items-center gap-1 overflow-x-auto bg-white">
+                    <button type="button" id="adminTabBtnAccount" onclick="switchAdminTab('account')" class="px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap rounded-t-lg border-b-2 border-indigo-600 text-indigo-700">Tài khoản Admin</button>
+                    <button type="button" id="adminTabBtnViewers" onclick="switchAdminTab('viewers')" class="px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Tài khoản phụ (<span id="viewerCountBadge">0</span>)</button>
+                    <button type="button" id="adminTabBtnSecurity" onclick="switchAdminTab('security')" class="px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Bảo mật</button>
+                    <button type="button" id="adminTabBtnLogs" onclick="switchAdminTab('logs')" class="px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900">Nhật ký (<span id="auditLogCount">0</span>)</button>
                 </div>
                 <div class="p-5 overflow-y-auto flex-1 space-y-5">
                     <!-- Tab: Account -->
@@ -982,6 +987,60 @@
                                 <button type="submit" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium transition">Cập nhật mật khẩu</button>
                             </div>
                         </form>
+                    </div>
+                    <!-- Tab: Viewers (Secondary Read-only Accounts) -->
+                    <div id="adminTabViewers" class="hidden space-y-4">
+                        <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-start gap-2">
+                            <i data-lucide="info" class="w-4 h-4 text-sky-600 shrink-0 mt-0.5"></i>
+                            <span>Tài khoản phụ chỉ được cấp quyền <strong>tìm kiếm và xem thông tin</strong>; bị khóa các thao tác thêm, sửa, xóa, nhập/xuất Excel và khôi phục dữ liệu.</span>
+                        </div>
+                        <form onsubmit="createViewerAccount(event)" class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                            <h4 class="text-sm font-bold text-slate-800">Thêm tài khoản phụ mới</h4>
+                            <div id="viewerFormMsg" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Tên đăng nhập</label>
+                                    <input id="newViewerUsername" type="text" required placeholder="vd: tracuu2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Tên hiển thị</label>
+                                    <input id="newViewerDisplayName" type="text" required placeholder="vd: Cán bộ Tổ 2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Mật khẩu (≥ 6 ký tự)</label>
+                                    <div class="relative">
+                                        <input id="newViewerPassword" type="password" minlength="6" required placeholder="Nhập mật khẩu..." class="w-full pl-3 pr-9 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"/>
+                                        <button type="button" onclick="togglePasswordVisibility('newViewerPassword', this)" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Hiện/ẩn mật khẩu">
+                                            <i data-lucide="eye" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition">
+                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                    <span>Tạo tài khoản phụ</span>
+                                </button>
+                            </div>
+                        </form>
+                        <div class="space-y-2">
+                            <h4 class="text-sm font-bold text-slate-800">Danh sách tài khoản phụ</h4>
+                            <div id="viewerAccountList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl bg-white max-h-60 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                    <!-- Viewer-only Info Panel -->
+                    <div id="viewerAccountInfoPanel" class="hidden space-y-4">
+                        <div class="p-4 rounded-xl border border-sky-200 bg-sky-50/70 space-y-1.5">
+                            <div class="flex items-center gap-2 text-sky-900 font-bold text-sm">
+                                <i data-lucide="search" class="w-4 h-4 text-sky-600"></i>
+                                <span>Quyền hạn: Chỉ tìm kiếm & xem</span>
+                            </div>
+                            <p id="viewerSessionDetail" class="text-xs text-sky-800">Đang đăng nhập tài khoản phụ.</p>
+                            <p class="text-xs text-sky-700">Bạn có thể tra cứu, lọc danh sách nhân khẩu và xem hộ gia đình. Các thao tác thêm, sửa, xóa và nhập/xuất Excel chỉ dành cho Admin.</p>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="lockApp()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium transition">Khóa & Đăng xuất</button>
+                        </div>
                     </div>
                     <!-- Tab: Security -->
                     <div id="adminTabSecurity" class="hidden space-y-4">
@@ -1044,9 +1103,13 @@
             const ADMIN_LOG_KEY = 'hai_van_admin_logs_v1';
             const DEFAULT_ADMIN_USER = 'admin';
             const DEFAULT_ADMIN_PASS = 'HaiVan@2026';
+            const DEFAULT_VIEWER_USER = 'tracuu';
+            const DEFAULT_VIEWER_PASS = 'TraCuu@2026';
 
             let adminState = {
                 authenticated: false,
+                role: null,
+                currentUser: null,
                 config: null,
                 failedAttempts: 0,
                 lockedUntil: 0,
@@ -1099,13 +1162,37 @@
                 return Math.random().toString(36).slice(2) + Date.now().toString(36);
             }
 
+            async function ensureDefaultViewer(config) {
+                if (!Array.isArray(config.viewers)) {
+                    config.viewers = [];
+                }
+                if (config.viewers.length === 0 && !config.viewersInitialized) {
+                    const vSalt = generateSalt();
+                    const vHash = await hashPassword(DEFAULT_VIEWER_PASS, vSalt);
+                    config.viewers.push({
+                        id: 'v_' + Date.now(),
+                        username: DEFAULT_VIEWER_USER,
+                        displayName: 'Cán bộ tra cứu',
+                        salt: vSalt,
+                        passwordHash: vHash,
+                        active: true,
+                        createdAt: new Date().toLocaleDateString('vi-VN')
+                    });
+                    config.viewersInitialized = true;
+                    return true;
+                }
+                return false;
+            }
+
             async function initAdminConfig() {
                 const raw = safeGetLocal(ADMIN_AUTH_KEY);
                 if (raw) {
                     try {
                         const parsed = JSON.parse(raw);
                         if (parsed && parsed.username && parsed.passwordHash && parsed.salt) {
+                            const updated = await ensureDefaultViewer(parsed);
                             adminState.config = parsed;
+                            if (updated) saveAdminConfig();
                             return;
                         }
                     } catch (e) {}
@@ -1119,8 +1206,11 @@
                     passwordHash,
                     isDefaultPassword: true,
                     maskPII: false,
-                    autoLockMinutes: 15
+                    autoLockMinutes: 15,
+                    viewers: [],
+                    viewersInitialized: false
                 };
+                await ensureDefaultViewer(adminState.config);
                 safeSetLocal(ADMIN_AUTH_KEY, JSON.stringify(adminState.config));
             }
 
@@ -1145,7 +1235,7 @@
                 const timeStr = now.toLocaleString('vi-VN', { hour12: false });
                 logs.unshift({
                     time: timeStr,
-                    user: adminState.config ? adminState.config.username : DEFAULT_ADMIN_USER,
+                    user: adminState.currentUser ? `${adminState.currentUser.username}${adminState.role === 'viewer' ? ' (phụ)' : ''}` : (adminState.config ? adminState.config.username : DEFAULT_ADMIN_USER),
                     action,
                     detail: detail || ''
                 });
@@ -1188,12 +1278,29 @@
             }
 
             function isAdminAuthenticated() {
-                return Boolean(adminState.authenticated);
+                return Boolean(adminState.authenticated && adminState.role === 'admin');
             }
 
-            function requireAdmin() {
-                if (!isAdminAuthenticated()) {
-                    showLoginOverlay('Vui lòng đăng nhập tài khoản Admin để thực hiện thao tác này.');
+            function isViewerRole() {
+                return Boolean(adminState.authenticated && adminState.role === 'viewer');
+            }
+
+            function applyRolePermissionsUI() {
+                document.body.classList.toggle('role-viewer', isViewerRole());
+                document.body.classList.toggle('role-admin', isAdminAuthenticated());
+                updateAdminHeaderUI();
+                if (typeof renderTable === 'function' && Array.isArray(filteredResidents) && filteredResidents.length) {
+                    renderTable();
+                }
+            }
+
+            function requireAdmin(msg = 'Tài khoản phụ chỉ có quyền tìm kiếm và xem, không được chỉnh sửa.') {
+                if (!adminState.authenticated) {
+                    showLoginOverlay('Vui lòng đăng nhập để sử dụng hệ thống.');
+                    return false;
+                }
+                if (adminState.role !== 'admin') {
+                    showToast(msg);
                     return false;
                 }
                 return true;
@@ -1250,25 +1357,74 @@
                 const user = document.getElementById('loginUsername').value.trim();
                 const pass = document.getElementById('loginPassword').value;
                 const remember = document.getElementById('loginRemember').checked;
-                const hash = await hashPassword(pass, adminState.config.salt);
-
-                if (user === adminState.config.username && hash === adminState.config.passwordHash) {
+                const adminHash = await hashPassword(pass, adminState.config.salt);
+                if (user === adminState.config.username && adminHash === adminState.config.passwordHash) {
                     adminState.authenticated = true;
+                    adminState.role = 'admin';
+                    adminState.currentUser = {
+                        username: adminState.config.username,
+                        displayName: adminState.config.displayName || 'Admin',
+                        role: 'admin'
+                    };
                     adminState.failedAttempts = 0;
                     adminState.lockedUntil = 0;
                     adminState.lastActivity = Date.now();
                     if (remember) {
                         safeSetSession(ADMIN_SESSION_KEY, JSON.stringify({
                             username: user,
+                            role: 'admin',
                             loginAt: Date.now()
                         }));
                     }
                     document.getElementById('loginPassword').value = '';
                     hideLoginOverlay();
-                    updateAdminHeaderUI();
+                    applyRolePermissionsUI();
                     resetInactivityTimer();
-                    addAuditLog('Đăng nhập thành công', 'Truy cập hệ thống quản lý');
-                    showToast(`Xin chào ${adminState.config.displayName || 'Admin'}!`);
+                    addAuditLog('Đăng nhập thành công (Admin)', 'Truy cập toàn quyền quản trị');
+                    showToast(`Xin chào ${adminState.currentUser.displayName}!`);
+                    return;
+                }
+
+                const viewers = Array.isArray(adminState.config.viewers) ? adminState.config.viewers : [];
+                const matchedViewer = viewers.find(v => v.username === user);
+                if (matchedViewer) {
+                    if (!matchedViewer.active) {
+                        errBox.textContent = 'Tài khoản phụ này đang bị tạm khóa bởi Admin.';
+                        errBox.classList.remove('hidden');
+                        addAuditLog('Đăng nhập bị chặn', `Tài khoản phụ bị khóa: "${user}"`);
+                        return;
+                    }
+                    const vHash = await hashPassword(pass, matchedViewer.salt);
+                    if (vHash === matchedViewer.passwordHash) {
+                        adminState.authenticated = true;
+                        adminState.role = 'viewer';
+                        adminState.currentUser = {
+                            id: matchedViewer.id,
+                            username: matchedViewer.username,
+                            displayName: matchedViewer.displayName || matchedViewer.username,
+                            role: 'viewer'
+                        };
+                        adminState.failedAttempts = 0;
+                        adminState.lockedUntil = 0;
+                        adminState.lastActivity = Date.now();
+                        if (remember) {
+                            safeSetSession(ADMIN_SESSION_KEY, JSON.stringify({
+                                username: user,
+                                role: 'viewer',
+                                loginAt: Date.now()
+                            }));
+                        }
+                        document.getElementById('loginPassword').value = '';
+                        hideLoginOverlay();
+                        applyRolePermissionsUI();
+                        resetInactivityTimer();
+                        addAuditLog('Đăng nhập tài khoản phụ', `Quyền: Chỉ tìm kiếm & xem (${matchedViewer.username})`);
+                        showToast(`Xin chào ${adminState.currentUser.displayName} (chế độ chỉ xem)!`);
+                        return;
+                    }
+                }
+
+                if (false) {
                 } else {
                     adminState.failedAttempts += 1;
                     addAuditLog('Đăng nhập thất bại', `Tên đăng nhập thử: "${user}"`);
@@ -1311,6 +1467,9 @@
                     addAuditLog('Khóa / Đăng xuất', 'Kết thúc phiên làm việc Admin');
                 }
                 adminState.authenticated = false;
+                adminState.role = null;
+                adminState.currentUser = null;
+                document.body.classList.remove('role-viewer', 'role-admin');
                 safeRemoveSession(ADMIN_SESSION_KEY);
                 closeAdminModal();
                 closePersonModal();
@@ -1335,22 +1494,57 @@
 
             function updateAdminHeaderUI() {
                 const el = document.getElementById('headerAdminName');
-                if (el && adminState.config) {
-                    el.textContent = adminState.config.displayName || adminState.config.username || 'Admin';
+                const btn = document.getElementById('adminMenuBtn');
+                const icon = document.getElementById('headerRoleIcon');
+                if (isViewerRole() && adminState.currentUser) {
+                    if (el) el.textContent = `${adminState.currentUser.displayName} (Chỉ xem)`;
+                    if (btn) btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs sm:text-sm font-medium transition';
+                    if (icon) icon.setAttribute('data-lucide', 'user-check');
+                } else if (adminState.config) {
+                    if (el) el.textContent = adminState.config.displayName || adminState.config.username || 'Admin';
+                    if (btn) btn.className = 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-medium transition';
+                    if (icon) icon.setAttribute('data-lucide', 'shield-check');
                 }
+                if (typeof lucide !== 'undefined') lucide.createIcons();
             }
 
             function openAdminModal() {
-                if (!requireAdmin()) return;
+                if (!adminState.authenticated) {
+                    showLoginOverlay('Vui lòng đăng nhập để tiếp tục.');
+                    return;
+                }
                 const modal = document.getElementById('adminModal');
-                document.getElementById('adminProfileUsername').value = adminState.config.username || '';
-                document.getElementById('adminProfileDisplayName').value = adminState.config.displayName || '';
-                document.getElementById('toggleMaskPII').checked = Boolean(adminState.config.maskPII);
-                document.getElementById('autoLockSelect').value = String(adminState.config.autoLockMinutes ?? 15);
-                document.getElementById('sessionInfoText').textContent = `Đang đăng nhập: ${adminState.config.displayName} (@${adminState.config.username})`;
-                document.getElementById('pwChangeMsg').classList.add('hidden');
-                renderAuditLogs();
-                switchAdminTab('account');
+                const tabsBar = document.getElementById('adminModalTabsBar');
+                const viewerPanel = document.getElementById('viewerAccountInfoPanel');
+                if (isViewerRole()) {
+                    if (tabsBar) tabsBar.classList.add('hidden');
+                    ['account', 'viewers', 'security', 'logs'].forEach(t => {
+                        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                        const panel = document.getElementById('adminTab' + cap);
+                        if (panel) panel.classList.add('hidden');
+                    });
+                    if (viewerPanel) viewerPanel.classList.remove('hidden');
+                    const detailEl = document.getElementById('viewerSessionDetail');
+                    if (detailEl && adminState.currentUser) {
+                        detailEl.textContent = `Đang đăng nhập: ${adminState.currentUser.displayName} (@${adminState.currentUser.username})`;
+                    }
+                    document.getElementById('adminModalSubtitle').textContent = 'Thông tin phiên đăng nhập tài khoản phụ';
+                } else {
+                    if (tabsBar) tabsBar.classList.remove('hidden');
+                    if (viewerPanel) viewerPanel.classList.add('hidden');
+                    document.getElementById('adminModalSubtitle').textContent = 'Quản lý Admin, tài khoản phụ, quyền riêng tư và nhật ký';
+                    document.getElementById('adminProfileUsername').value = adminState.config.username || '';
+                    document.getElementById('adminProfileDisplayName').value = adminState.config.displayName || '';
+                    document.getElementById('toggleMaskPII').checked = Boolean(adminState.config.maskPII);
+                    document.getElementById('autoLockSelect').value = String(adminState.config.autoLockMinutes ?? 15);
+                    document.getElementById('sessionInfoText').textContent = `Đang đăng nhập: ${adminState.config.displayName} (@${adminState.config.username})`;
+                    document.getElementById('pwChangeMsg').classList.add('hidden');
+                    const vMsg = document.getElementById('viewerFormMsg');
+                    if (vMsg) vMsg.classList.add('hidden');
+                    renderViewerAccounts();
+                    renderAuditLogs();
+                    switchAdminTab('account');
+                }
                 modal.classList.remove('hidden');
                 if (typeof lucide !== 'undefined') lucide.createIcons();
             }
@@ -1361,17 +1555,123 @@
             }
 
             function switchAdminTab(tab) {
-                ['account', 'security', 'logs'].forEach(t => {
+                ['account', 'viewers', 'security', 'logs'].forEach(t => {
                     const cap = t.charAt(0).toUpperCase() + t.slice(1);
                     const panel = document.getElementById('adminTab' + cap);
                     const btn = document.getElementById('adminTabBtn' + cap);
                     if (panel) panel.classList.toggle('hidden', t !== tab);
                     if (btn) {
                         btn.className = t === tab
-                            ? 'px-3 py-2 text-xs sm:text-sm font-semibold rounded-t-lg border-b-2 border-indigo-600 text-indigo-700'
-                            : 'px-3 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900';
+                            ? 'px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap rounded-t-lg border-b-2 border-indigo-600 text-indigo-700'
+                            : 'px-3 py-2 text-xs sm:text-sm font-medium whitespace-nowrap rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900';
                     }
                 });
+                if (tab === 'viewers') renderViewerAccounts();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            function renderViewerAccounts() {
+                const listEl = document.getElementById('viewerAccountList');
+                const badgeEl = document.getElementById('viewerCountBadge');
+                const viewers = (adminState.config && Array.isArray(adminState.config.viewers)) ? adminState.config.viewers : [];
+                if (badgeEl) badgeEl.textContent = viewers.length;
+                if (!listEl) return;
+                if (!viewers.length) {
+                    listEl.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">Chưa có tài khoản phụ nào.</div>';
+                    return;
+                }
+                listEl.innerHTML = viewers.map(v => `
+                    <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold text-slate-800">${escapeHtml(v.displayName || v.username)}</span>
+                                <span class="font-mono text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded">@${escapeHtml(v.username)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${v.active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${v.active ? 'Đang hoạt động' : 'Đang khóa'}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Quyền: Chỉ tìm kiếm & xem • Tạo ngày: ${escapeHtml(v.createdAt || '—')}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleViewerActive('${escapeHtml(v.id)}')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium transition">${v.active ? 'Tạm khóa' : 'Mở khóa'}</button>
+                            <button type="button" onclick="confirmDeleteViewer('${escapeHtml(v.id)}')" class="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium transition">Xóa</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            async function createViewerAccount(e) {
+                e.preventDefault();
+                if (!requireAdmin()) return;
+                const username = document.getElementById('newViewerUsername').value.trim();
+                const displayName = document.getElementById('newViewerDisplayName').value.trim();
+                const password = document.getElementById('newViewerPassword').value;
+                const msgEl = document.getElementById('viewerFormMsg');
+                const showMsg = (text, ok) => {
+                    msgEl.textContent = text;
+                    msgEl.className = ok
+                        ? 'p-2.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'p-2.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+                    msgEl.classList.remove('hidden');
+                };
+                if (!username || !displayName || password.length < 6) {
+                    showMsg('Vui lòng nhập đầy đủ thông tin (mật khẩu tối thiểu 6 ký tự).', false);
+                    return;
+                }
+                if (username === adminState.config.username) {
+                    showMsg('Tên đăng nhập tài khoản phụ không được trùng với tài khoản Admin.', false);
+                    return;
+                }
+                if (!Array.isArray(adminState.config.viewers)) adminState.config.viewers = [];
+                if (adminState.config.viewers.some(v => v.username === username)) {
+                    showMsg('Tên đăng nhập này đã tồn tại.', false);
+                    return;
+                }
+                const salt = generateSalt();
+                const passwordHash = await hashPassword(password, salt);
+                adminState.config.viewers.push({
+                    id: 'v_' + Date.now(),
+                    username,
+                    displayName,
+                    salt,
+                    passwordHash,
+                    active: true,
+                    createdAt: new Date().toLocaleDateString('vi-VN')
+                });
+                saveAdminConfig();
+                document.getElementById('newViewerUsername').value = '';
+                document.getElementById('newViewerDisplayName').value = '';
+                document.getElementById('newViewerPassword').value = '';
+                renderViewerAccounts();
+                addAuditLog('Tạo tài khoản phụ', `Tên đăng nhập: ${username} (${displayName})`);
+                showMsg(`Đã tạo tài khoản phụ "${username}" thành công.`, true);
+                showToast('Đã thêm tài khoản phụ (chỉ xem).');
+            }
+
+            function toggleViewerActive(viewerId) {
+                if (!requireAdmin()) return;
+                const v = (adminState.config.viewers || []).find(x => x.id === viewerId);
+                if (!v) return;
+                v.active = !v.active;
+                saveAdminConfig();
+                renderViewerAccounts();
+                addAuditLog(v.active ? 'Mở khóa tài khoản phụ' : 'Tạm khóa tài khoản phụ', v.username);
+                showToast(v.active ? `Đã mở khóa tài khoản ${v.username}.` : `Đã tạm khóa tài khoản ${v.username}.`);
+            }
+
+            function confirmDeleteViewer(viewerId) {
+                if (!requireAdmin()) return;
+                const v = (adminState.config.viewers || []).find(x => x.id === viewerId);
+                if (!v) return;
+                document.getElementById('confirmTitle').textContent = 'Xóa tài khoản phụ';
+                document.getElementById('confirmMessage').textContent = `Bạn có chắc muốn xóa tài khoản phụ "${v.username}" (${v.displayName})?`;
+                document.getElementById('confirmActionBtn').onclick = () => {
+                    adminState.config.viewers = (adminState.config.viewers || []).filter(x => x.id !== viewerId);
+                    saveAdminConfig();
+                    renderViewerAccounts();
+                    closeConfirmModal();
+                    addAuditLog('Xóa tài khoản phụ', v.username);
+                    showToast('Đã xóa tài khoản phụ.');
+                };
+                document.getElementById('confirmModal').classList.remove('hidden');
             }
 
             function saveAdminProfile(e) {
@@ -2262,8 +2562,9 @@
             <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${ksBadge}">${escapeHtml(r.tinhTrangKS || '—')}</span></td>
             <td class="py-2.5 px-3 text-right sticky right-0 ${isMatch ? 'bg-amber-50/95' : 'bg-white/95'}">
               ${r.hsct ? `<button type="button" onclick="openHouseholdModal('${escapeHtml(r.hsct)}', ${r.id})" class="text-emerald-700 hover:text-emerald-900 mr-2 font-medium">Xem hộ</button>` : ''}
-              <button onclick="openPersonModal(${r.id})" class="text-indigo-600 hover:text-indigo-800 mr-2 font-medium">Sửa</button>
-              <button onclick="confirmDeletePerson(${r.id})" class="text-rose-600 hover:text-rose-800 font-medium">Xóa</button>
+              <button onclick="openPersonModal(${r.id})" class="admin-only text-indigo-600 hover:text-indigo-800 mr-2 font-medium">Sửa</button>
+              <button onclick="confirmDeletePerson(${r.id})" class="admin-only text-rose-600 hover:text-rose-800 font-medium">Xóa</button>
+              ${isViewerRole() ? '<span class="text-[11px] text-slate-400 italic">Chỉ xem</span>' : ''}
             </td>
           `;
                         tbody.appendChild(tr);
@@ -2360,8 +2661,9 @@
                   ${r.hsct ? `<button type="button" onclick="openHouseholdModal('${escapeHtml(r.hsct)}', ${r.id})" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">Xem cả hộ</button>` : ''}
                 </div>
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="openPersonModal(${r.id})" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Sửa</button>
-                  <button type="button" onclick="confirmDeletePerson(${r.id})" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Xóa</button>
+                  <button type="button" onclick="openPersonModal(${r.id})" class="admin-only px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">Sửa</button>
+                  <button type="button" onclick="confirmDeletePerson(${r.id})" class="admin-only px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">Xóa</button>
+                  ${isViewerRole() ? '<span class="text-[11px] text-slate-400 italic">Chỉ xem</span>' : ''}
                 </div>
               </div>
             `;
@@ -2773,13 +3075,13 @@
             </div>
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${escapeHtml(m.tinhTrang || 'Trống')}</span>
-              <button type="button" onclick="closeHouseholdModal(); openPersonModal(${m.id});" class="text-indigo-600 hover:underline font-semibold">Sửa</button>
+              <button type="button" onclick="closeHouseholdModal(); openPersonModal(${m.id});" class="admin-only text-indigo-600 hover:underline font-semibold">Sửa</button>
             </div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-600">
             <div><span class="text-slate-400">Sinh:</span> ${escapeHtml(m.dobStr || '—')} ${ageStr ? '(' + ageStr + ')' : ''}</div>
             <div><span class="text-slate-400">Giới tính:</span> ${escapeHtml(m.gioiTinh || '—')}</div>
-            <div class="col-span-2"><span class="text-slate-400">CCCD:</span> <span class="font-mono">${escapeHtml(m.cccd || '—')}</span></div>
+            <div class="col-span-2"><span class="text-slate-400">CCCD:</span> <span class="font-mono">${escapeHtml(maskPiiValue(m.cccd, 'cccd'))}</span></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-600">
             <div><span class="text-slate-400">Cha:</span> ${escapeHtml(m.hoTenCha || '—')} • <span class="text-slate-400">Mẹ:</span> ${escapeHtml(m.hoTenMe || '—')}</div>
@@ -3236,6 +3538,7 @@
             }
 
             function clearInviteSignature() {
+                if (!requireAdmin()) return;
                 inviteSignatureDataUrl = '';
                 try {
                     localStorage.removeItem('hai_van_sig_v1');
@@ -3441,14 +3744,32 @@
                 if (savedSession) {
                     try {
                         const sess = JSON.parse(savedSession);
-                        if (sess && sess.username === adminState.config.username) {
+                        if (sess && (sess.role === 'admin' || !sess.role) && sess.username === adminState.config.username) {
                             adminState.authenticated = true;
+                            adminState.role = 'admin';
+                            adminState.currentUser = {
+                                username: adminState.config.username,
+                                displayName: adminState.config.displayName || 'Admin',
+                                role: 'admin'
+                            };
+                        } else if (sess && sess.role === 'viewer') {
+                            const v = (adminState.config.viewers || []).find(x => x.username === sess.username && x.active);
+                            if (v) {
+                                adminState.authenticated = true;
+                                adminState.role = 'viewer';
+                                adminState.currentUser = {
+                                    id: v.id,
+                                    username: v.username,
+                                    displayName: v.displayName || v.username,
+                                    role: 'viewer'
+                                };
+                            }
                         }
                     } catch (e) {}
                 }
                 if (adminState.authenticated) {
                     hideLoginOverlay();
-                    updateAdminHeaderUI();
+                    applyRolePermissionsUI();
                     resetInactivityTimer();
                 } else {
                     showLoginOverlay();
