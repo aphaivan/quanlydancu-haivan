@@ -3907,5 +3907,90 @@
             }
             );
         </script>
-    </body>
+    <!-- LƯU TRỮ ĐÁM MÂY (Firebase) -->
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Dán cấu hình Firebase của bạn vào đây
+const FIREBASE_CONFIG = { apiKey: "", authDomain: "", projectId: "", appId: "" };
+(function () {
+    const box = document.createElement('section');
+    box.className = 'bg-white border border-slate-200 p-4 flex flex-wrap items-center gap-2 text-sm';
+    const btn = 'px-4 py-2 rounded-lg border border-indigo-300 text-indigo-700 font-semibold disabled:opacity-40';
+    box.innerHTML = `<div class="mr-auto"><strong>Lưu trữ đám mây</strong><div id="cloudStatus" class="text-xs text-slate-500"></div></div>
+        <button type="button" id="cloudLogin" class="${btn}">Đăng nhập Google</button>
+        <button type="button" id="cloudDown" class="${btn}" disabled>Tải dữ liệu về máy</button>
+        <button type="button" id="cloudUp" class="admin-only ${btn}" disabled>Lưu lên đám mây</button>`;
+    document.querySelector('main').prepend(box);
+    const $ = id => document.getElementById(id);
+    const say = t => { $('cloudStatus').textContent = t; };
+    if (!FIREBASE_CONFIG.apiKey) { say('Chưa cấu hình Firebase.'); $('cloudLogin').disabled = true; return; }
+    if (!window.firebase) { say('Không tải được thư viện. Kiểm tra kết nối mạng.'); $('cloudLogin').disabled = true; return; }
+
+    firebase.initializeApp(FIREBASE_CONFIG);
+    const auth = firebase.auth(), db = firebase.firestore();
+    const meta = db.doc('dancu/meta');
+    const VER = 'hai_van_cloud_version';
+    const fail = e => say(e.code === 'permission-denied' ? 'Tài khoản này không có quyền.' : 'Lỗi: ' + (e.message || e.code));
+    const busy = on => { $('cloudDown').disabled = $('cloudUp').disabled = on || !auth.currentUser; };
+
+    auth.onAuthStateChanged(u => {
+        $('cloudLogin').textContent = u ? 'Đăng xuất Google' : 'Đăng nhập Google';
+        say(u ? 'Đang dùng ' + u.email : 'Đăng nhập để đồng bộ dữ liệu.');
+        busy(false);
+    });
+    $('cloudLogin').onclick = async () => {
+        try {
+            if (auth.currentUser) {
+                await auth.signOut();
+                if (confirm('Xóa luôn bản dữ liệu đang lưu trên máy này? (Nên chọn OK nếu là máy dùng chung)')) {
+                    localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(VER); location.reload();
+                }
+                return;
+            }
+            await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+            await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        } catch (e) { fail(e); }
+    };
+
+    $('cloudUp').onclick = async () => {
+        if (!requireAdmin()) return;
+        if (!allResidents.length) return say('Không có dữ liệu để lưu.');
+        busy(true); say('Đang lưu...');
+        try {
+            const old = (await meta.get()).data();
+            const stale = old && old.version !== localStorage.getItem(VER);
+            const msg = stale ? `Trên đám mây có bản khác (${old.count} người, ${old.updatedBy}). Ghi đè?` : `Lưu ${allResidents.length} nhân khẩu lên đám mây?`;
+            if (!confirm(msg)) return say('Đã hủy.');
+            const version = String(Date.now()), batch = db.batch(), size = 400;
+            const chunks = Math.ceil(allResidents.length / size);
+            for (let i = 0; i < chunks; i++)
+                batch.set(db.doc(`dancu/part_${i}`), { version, json: JSON.stringify(allResidents.slice(i * size, (i + 1) * size)) });
+            for (let i = chunks; i < ((old && old.chunks) || 0); i++) batch.delete(db.doc(`dancu/part_${i}`));
+            batch.set(meta, { version, chunks, count: allResidents.length, updatedBy: auth.currentUser.email, updatedAt: new Date().toISOString() });
+            await batch.commit();
+            localStorage.setItem(VER, version);
+            addAuditLog('Lưu lên đám mây', `${allResidents.length} nhân khẩu`);
+            say(`Đã lưu ${allResidents.length} nhân khẩu lúc ${new Date().toLocaleTimeString('vi-VN')}.`);
+        } catch (e) { fail(e); } finally { busy(false); }
+    };
+
+    $('cloudDown').onclick = async () => {
+        busy(true); say('Đang tải...');
+        try {
+            const m = (await meta.get({ source: 'server' })).data();
+            if (!m) return say('Đám mây chưa có dữ liệu.');
+            if (allResidents.length && !confirm(`Thay dữ liệu trên máy bằng ${m.count} nhân khẩu từ đám mây?`)) return say('Đã hủy.');
+            const parts = await Promise.all(Array.from({ length: m.chunks }, (_, i) => db.doc(`dancu/part_${i}`).get({ source: 'server' })));
+            if (parts.some(p => !p.exists || p.data().version !== m.version)) return say('Dữ liệu vừa thay đổi, hãy bấm tải lại.');
+            allResidents = parts.flatMap(p => JSON.parse(p.data().json));
+            refreshAges(); saveData(); localStorage.setItem(VER, m.version);
+            populateFilterDropdowns(); populateInviteToDropdown(); resetFilters(); renderInvitePreview(); updateEmptyBox();
+            say(`Đã tải ${m.count} nhân khẩu (bản của ${m.updatedBy}).`);
+        } catch (e) { fail(e); } finally { busy(false); }
+    };
+})();
+</script>
+</body>
 </html>
