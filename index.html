@@ -9,6 +9,7 @@
         <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
         <style>
             @page {
@@ -603,6 +604,7 @@
                             </div>
                         </div>
                         <div class="pt-2 flex flex-wrap gap-2">
+                            <button type="button" onclick="downloadInviteDOCX()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">Tải Word (.docx)</button>
                             <button type="button" onclick="downloadInvitePDF()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
                                 <i data-lucide="file-down" class="w-4 h-4"></i>
                                 <span>Tải file PDF</span>
@@ -3474,7 +3476,88 @@
                 showToast(b.kinhMoi ? 'Đã chép nội dung họp từ Thư mời Trên sang Dưới (giữ nguyên tên người nhận Dưới).' : 'Đã chép toàn bộ thông tin từ Thư mời Trên sang Dưới.');
             }
 
+            /* ===== Xuất thư mời ra Word (.docx) ===== */
+            function buildInviteDocumentXml(pages, baseOpts, sig) {
+                const esc = (v) => String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}<w:sz w:val="${(o.sz || 13) * 2}"/></w:rPr>${String(t).split('\n').map(x => `<w:t xml:space="preserve">${esc(x)}</w:t>`).join('<w:br/>')}</w:r>`;
+                const para = (runs, o = {}) => `<w:p><w:pPr>${o.pb ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${o.before || 0}" w:after="0"/>${o.left ? `<w:ind w:left="${o.left}"/>` : ''}${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${runs}</w:p>`;
+                const cell = (w, body) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${body}</w:tc>`;
+                const c = { center: true };
+                let picId = 0;
+                const picture = () => {
+                    picId++;
+                    return `<w:r><w:drawing><wp:inline><wp:extent cx="${sig.cx}" cy="${sig.cy}"/><wp:docPr id="${picId}" name="ChuKy${picId}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${picId}" name="chuky"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdSig"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${sig.cx}" cy="${sig.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+                };
+                const invite = (item, o, newPage, second) => {
+                    const pad = (v, d) => v ? (/^\d$/.test(v) ? '0' + v : v) : d;
+                    const field = (label, v, dots, extra) => para(run('- ' + label + ': ') + run(v || dots, { b: !!v }) + (extra || ''));
+                    const head = `<w:tbl><w:tblPr><w:tblW w:w="9922" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="3900"/><w:gridCol w:w="6022"/></w:tblGrid><w:tr>`
+                        + cell(3900, para(run('UBND XÃ LONG HẢI', { sz: 12 }), c) + para(run('ẤP HẢI VÂN', { b: true, sz: 12 }), c) + para(run('———————', { sz: 9 }), c))
+                        + cell(6022, para(run('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', { b: true, sz: 12 }), c) + para(run('Độc lập - Tự do - Hạnh phúc', { b: true }), c) + para(run('———————————', { sz: 9 }), c)
+                            + para(run(`Long Hải, ngày ${pad(o.day, '.....')} tháng ${pad(o.month, '......')} năm ${o.year || '202...'}`, { i: true, sz: 12.5 }), c))
+                        + '</w:tr></w:tbl>';
+                    const sign = { center: true, left: 6520 };
+                    return para(second ? run('- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -', { sz: 10 }) : '', { pb: newPage, center: true, before: second ? 120 : 0 })
+                        + head
+                        + para(run('THƯ MỜI', { b: true, sz: 14.5 }), { center: true, before: 80 })
+                        + field('Kính mời Ông (Bà)', item.kinhMoi, '.'.repeat(60))
+                        + field('Tổ dân cư số', item.toSo, '.'.repeat(30))
+                        + para(run('- Vào lúc: ') + run(`${o.gio || '.......'} giờ ${o.phut || '.......'} phút, ngày ${pad(o.hopNgay, '......')} tháng ${pad(o.hopThang, '......')} năm ${o.hopNam || '202...'}`, { b: true }))
+                        + field('Địa điểm', o.diaDiem, '.'.repeat(60))
+                        + para(run('- Nội dung: ') + run(o.noiDung || '.'.repeat(70)))
+                        + (o.luuY ? para(run('- Lưu ý: ' + o.luuY)) : '')
+                        + para(run('TM. BAN ẤP', { b: true, sz: 14 }), sign)
+                        + para(run('TRƯỞNG ẤP', { b: true, sz: 14 }), sign)
+                        + (sig ? para(picture(), sign) : para('', sign) + '<w:p/><w:p/><w:p/>')
+                        + (o.nguoiKy ? para(run(o.nguoiKy, { b: true, sz: 14 }), sign) : '');
+                };
+                const body = pages.map((pair, p) => pair.map((it, i) => invite(it, it.opts || baseOpts, p > 0 && i === 0, i === 1)).join('')).join('');
+                return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="283" w:right="850" w:bottom="170" w:left="1134" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+            }
+
+            async function downloadInviteDOCX() {
+                renderInvitePreview();
+                if (!lastInvitePages.length) return showToast('Chưa có thư mời để xuất.');
+                if (typeof JSZip === 'undefined') return showToast('Không tải được thư viện tạo file Word, hãy kiểm tra mạng.');
+                try {
+                    let sig = null;
+                    if (inviteSignatureDataUrl) {
+                        const img = new Image();
+                        img.src = inviteSignatureDataUrl;
+                        await img.decode();
+                        // Vừa trong khung 6 x 4 cm, giữ đúng tỷ lệ ảnh
+                        const k = Math.min(2160000 / img.naturalWidth, 1440000 / img.naturalHeight);
+                        const cv = document.createElement('canvas');
+                        cv.width = img.naturalWidth;
+                        cv.height = img.naturalHeight;
+                        cv.getContext('2d').drawImage(img, 0, 0);
+                        sig = { cx: Math.round(img.naturalWidth * k), cy: Math.round(img.naturalHeight * k), data: cv.toDataURL('image/png').split(',')[1] };
+                    }
+                    const zip = new JSZip();
+                    const pkg = 'http://schemas.openxmlformats.org/package/2006/';
+                    const od = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+                    const wm = 'application/vnd.openxmlformats-officedocument.wordprocessingml.';
+                    zip.file('[Content_Types].xml', `<Types xmlns="${pkg}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="${wm}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${wm}styles+xml"/></Types>`);
+                    zip.file('_rels/.rels', `<Relationships xmlns="${pkg}relationships"><Relationship Id="rId1" Type="${od}officeDocument" Target="word/document.xml"/></Relationships>`);
+                    zip.file('word/_rels/document.xml.rels', `<Relationships xmlns="${pkg}relationships"><Relationship Id="rIdStyles" Type="${od}styles" Target="styles.xml"/>${sig ? `<Relationship Id="rIdSig" Type="${od}image" Target="media/chuky.png"/>` : ''}</Relationships>`);
+                    zip.file('word/styles.xml', '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="Times New Roman"/><w:sz w:val="26"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>');
+                    if (sig) zip.file('word/media/chuky.png', sig.data, { base64: true });
+                    zip.file('word/document.xml', buildInviteDocumentXml(lastInvitePages, readFormToInviteData(), sig));
+                    const blob = await zip.generateAsync({ type: 'blob', mimeType: wm + 'document' });
+                    const a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'Thu_Moi_Ap_Hai_Van.docx';
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Không tạo được file Word.');
+                }
+            }
+
+            let lastInvitePages = [];
             function renderInvitePreview() {
+                lastInvitePages = [];
                 const area = document.getElementById('invitePrintArea');
                 if (!area)
                     return;
@@ -3531,6 +3614,7 @@
                     pages.push(items.slice(i, i + 2));
                 }
 
+                lastInvitePages = pages;
                 const maxPreviewPages = pages.length;
                 document.getElementById('invPreviewPageInfo').textContent = `${maxPreviewPages} trang A4 (${items.length} thư mời)`;
 
