@@ -110,17 +110,17 @@
             thead th { position: sticky; top: 0; background: #e9eef0; }
             @media screen and (min-width: 1024px) {
                 body { padding-left: 232px; }
-                body > header { position: fixed; inset: 0 auto 0 0; width: 232px; background: #0c3b43; border: 0; overflow-y: auto; }
-                body > header > div:first-child { height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 20px 14px; gap: 20px; }
-                body > header h1 { color: #fff; white-space: normal; }
-                body > header p, body > header p span { color: #b9d6d8; white-space: normal; }
-                body > header nav { display: flex; flex-direction: column; align-items: stretch; background: transparent; padding: 0; }
-                body > header nav button { text-align: left; padding: 10px 12px; color: #d3eaea; }
-                body > header nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
-                body > header nav button.bg-white { background: #fff; color: #0b565f; box-shadow: inset 4px 0 0 #c8862b; }
-                body > header nav + div { margin-top: auto; flex-direction: column; align-items: stretch; }
-                body > header nav + div > * { justify-content: flex-start; padding-top: 8px; padding-bottom: 8px; }
-                body > header nav + div span { display: inline !important; }
+                body > header.sticky { position: fixed; inset: 0 auto 0 0; width: 232px; background: #0c3b43; border: 0; overflow-y: auto; }
+                body > header.sticky > div:first-child { height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 20px 14px; gap: 20px; }
+                body > header.sticky h1 { color: #fff; white-space: normal; }
+                body > header.sticky p, body > header.sticky p span { color: #b9d6d8; white-space: normal; }
+                body > header.sticky nav { display: flex; flex-direction: column; align-items: stretch; background: transparent; padding: 0; }
+                body > header.sticky nav button { text-align: left; padding: 10px 12px; color: #d3eaea; }
+                body > header.sticky nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+                body > header.sticky nav button.bg-white { background: #fff; color: #0b565f; box-shadow: inset 4px 0 0 #c8862b; }
+                body > header.sticky nav + div { margin-top: auto; flex-direction: column; align-items: stretch; }
+                body > header.sticky nav + div > * { justify-content: flex-start; padding-top: 8px; padding-bottom: 8px; }
+                body > header.sticky nav + div span { display: inline !important; }
             }
             @media print { body { padding-left: 0 !important; } }
         </style>
@@ -278,7 +278,7 @@
                         </div>
                         <div class="mt-2 flex items-baseline gap-2">
                             <span id="kpiTotal" class="text-2xl font-bold text-slate-900 tabular-nums">0</span>
-                            <span id="kpiToCount" class="text-xs text-slate-500">12 tổ dân cư</span>
+                            <span id="kpiToCount" class="text-xs text-slate-500">0 tổ dân cư</span>
                         </div>
                         <div class="mt-2 text-xs text-slate-500">
                             Thiếu CCCD: <span id="kpiMissingCCCD" class="font-semibold text-amber-600">0</span>
@@ -2323,6 +2323,7 @@
                 );
 
                 const toKeys = Object.keys(toMap).sort(sortToNames);
+                document.getElementById('kpiToCount').textContent = `${toKeys.length} tổ dân cư`;
                 const tbody = document.getElementById('toSummaryBody');
                 tbody.innerHTML = '';
                 toKeys.forEach(k => {
