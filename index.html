@@ -26,7 +26,7 @@
                     height: auto !important;
                 }
 
-                header, nav, main > section, #tabOverview, #tabList, #tabReport, #personModal, #confirmModal, #householdModal, #toast, #loginOverlay, #adminModal, #tabInvite > div > div:first-child, #tabInvite > div > div:last-child > div:first-child {
+                header, nav, main > section, #tabOverview, #tabList, #tabReport, #tabNotebook, #globalFilterBar, #personModal, #confirmModal, #householdModal, #toast, #loginOverlay, #adminModal, #tabInvite > div > div:first-child, #tabInvite > div > div:last-child > div:first-child {
                     display: none !important;
                 }
 
@@ -125,6 +125,49 @@
             }
             @media print { body { padding-left: 0 !important; } }
         </style>
+        <style>
+            /* ===== SỔ TAY ĐIỆN TỬ (MOBILE HANDBOOK) ===== */
+            .nb-no-scrollbar::-webkit-scrollbar { display: none; }
+            .nb-no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+            .nb-cover {
+                background: linear-gradient(145deg, #0c3b43 0%, #0d6b74 62%, #11808a 100%);
+            }
+            .nb-pill-active {
+                background: #0d6b74;
+                color: #ffffff;
+                border-color: #0d6b74;
+                box-shadow: 0 2px 6px rgba(13, 107, 116, 0.22);
+            }
+            .nb-subtab-active {
+                background: #ffffff;
+                color: #0b565f;
+                box-shadow: 0 1px 3px rgba(12, 59, 67, 0.14);
+            }
+            .nb-card {
+                transition: transform 120ms ease, border-color 150ms ease, background-color 150ms ease;
+            }
+            .nb-card:active {
+                transform: scale(0.99);
+            }
+            .nb-tap {
+                min-height: 40px;
+            }
+            @media screen and (max-width: 767px) {
+                #tabNotebook {
+                    margin-left: -2px;
+                    margin-right: -2px;
+                }
+                .nb-sticky-subbar {
+                    position: sticky;
+                    top: 64px;
+                    z-index: 20;
+                    backdrop-filter: blur(8px);
+                }
+                body {
+                    padding-bottom: env(safe-area-inset-bottom, 0px);
+                }
+            }
+        </style>
     </head>
     <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
         <!-- Top Navigation -->
@@ -155,6 +198,9 @@
         </button>
                     <button id="tabBtnInvite" onclick="switchTab('invite')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
           Thư mời PDF
+        </button>
+                    <button id="tabBtnNotebook" onclick="switchTab('notebook')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900">
+          Sổ tay di động
         </button>
                 </nav>
                 <!-- Actions -->
@@ -187,6 +233,7 @@
                 <button onclick="switchTab('overview')" id="mTabBtnOverview" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-indigo-50 text-indigo-700">Tổng quan</button>
                 <button onclick="switchTab('list')" id="mTabBtnList" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600">Danh sách (12 trường)</button>
                 <button onclick="switchTab('report')" id="mTabBtnReport" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600">Thống kê chuyên đề</button>
+                <button onclick="switchTab('notebook')" id="mTabBtnNotebook" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600">Sổ tay</button>
                 <button onclick="switchTab('invite')" id="mTabBtnInvite" class="px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600">Thư mời (PDF)</button>
             </div>
         </header>
@@ -199,7 +246,7 @@
                 <button type="button" onclick="downloadTemplate()" class="admin-only mt-4 ml-2 px-5 py-3 rounded-lg border border-indigo-300 text-indigo-700 text-sm font-semibold">Tải file mẫu</button>
             </section>
             <!-- Global Quick Filter Bar -->
-            <section class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <section id="globalFilterBar" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
                 <div class="flex flex-col md:grid md:grid-cols-6 gap-2.5 sm:gap-3">
                     <div class="md:col-span-2 flex gap-2">
                         <div class="relative flex-1 flex items-center">
@@ -627,6 +674,172 @@
                     </div>
                 </div>
             </div>
+            <!-- TAB 5: SỔ TAY ĐIỆN TỬ (MOBILE HANDBOOK) -->
+            <div id="tabNotebook" class="hidden max-w-3xl mx-auto space-y-3.5">
+                <!-- Handbook Cover & Quick Search -->
+                <section class="nb-cover rounded-2xl text-white p-4 sm:p-5 shadow-sm overflow-hidden relative">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-medium tracking-wide text-teal-50 mb-2">
+                                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                                <span>Sổ tay điện tử di động</span>
+                            </div>
+                            <h2 class="text-lg sm:text-xl font-bold leading-snug tracking-tight">Dân cư Ấp Hải Vân</h2>
+                            <p class="text-xs sm:text-sm text-teal-100 mt-0.5">Xã Long Hải, TP. Hồ Chí Minh • Cập nhật <span id="nbCoverYear">2026</span></p>
+                        </div>
+                        <button type="button" onclick="nbResetToOverview()" title="Về đầu sổ tay" class="shrink-0 w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition" aria-label="Về mục lục tổ">
+                            <i data-lucide="bookmark" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Mini KPI strip -->
+                    <div class="grid grid-cols-4 gap-2 mt-4">
+                        <div class="bg-white/12 rounded-xl px-2.5 py-2 text-center border border-white/10">
+                            <div id="nbStatTotal" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0</div>
+                            <div class="text-[11px] text-teal-100 mt-0.5">Nhân khẩu</div>
+                        </div>
+                        <div class="bg-white/12 rounded-xl px-2.5 py-2 text-center border border-white/10">
+                            <div id="nbStatHouseholds" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0</div>
+                            <div class="text-[11px] text-teal-100 mt-0.5">Hộ GĐ</div>
+                        </div>
+                        <div class="bg-white/12 rounded-xl px-2.5 py-2 text-center border border-white/10">
+                            <div id="nbStatTos" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0</div>
+                            <div class="text-[11px] text-teal-100 mt-0.5">Tổ dân cư</div>
+                        </div>
+                        <div class="bg-white/12 rounded-xl px-2.5 py-2 text-center border border-white/10">
+                            <div id="nbStatPresent" class="text-base sm:text-lg font-bold tabular-nums leading-tight">0</div>
+                            <div class="text-[11px] text-teal-100 mt-0.5">Thường trú</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Pocket Search -->
+                    <div class="relative mt-3.5">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input id="nbSearchInput" type="search" inputmode="search" placeholder="Tìm nhanh tên, chủ hộ, CCCD, SĐT, mã hộ..." aria-label="Tìm nhanh trong sổ tay" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-sm"/>
+                        <button id="nbSearchClearBtn" type="button" onclick="nbClearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center" aria-label="Xóa từ khóa tìm kiếm">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Sub-navigation inside Handbook -->
+                <div class="nb-sticky-subbar bg-slate-100/95 p-1 rounded-xl border border-slate-200 grid grid-cols-4 gap-1">
+                    <button id="nbSubBtnTo" type="button" onclick="switchNotebookView('to')" class="nb-tap nb-subtab-active rounded-lg px-2 py-2 text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+                        <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Theo Tổ</span>
+                    </button>
+                    <button id="nbSubBtnHousehold" type="button" onclick="switchNotebookView('household')" class="nb-tap rounded-lg px-2 py-2 text-xs font-medium text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+                        <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Theo Hộ</span>
+                    </button>
+                    <button id="nbSubBtnQuick" type="button" onclick="switchNotebookView('quick')" class="nb-tap rounded-lg px-2 py-2 text-xs font-medium text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-1 transition">
+                        <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Rà soát</span>
+                    </button>
+                    <button id="nbSubBtnNotes" type="button" onclick="switchNotebookView('notes')" class="nb-tap rounded-lg px-2 py-2 text-xs font-medium text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-1 transition relative">
+                        <i data-lucide="notebook-pen" class="w-4 h-4 shrink-0"></i>
+                        <span class="truncate">Ghi chú</span>
+                        <span id="nbNotesCountBadge" class="hidden absolute top-1 right-1 sm:static min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                </div>
+
+                <!-- Empty state when no resident data -->
+                <section id="nbEmptyDataState" class="hidden bg-white rounded-2xl border border-dashed border-indigo-300 p-6 text-center space-y-2.5">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="folder-open" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">Sổ tay chưa có dữ liệu dân cư</h3>
+                    <p class="text-sm text-slate-500 max-w-sm mx-auto">Nhập file Excel/CSV hoặc tải dữ liệu từ đám mây ở đầu trang để xem danh sách Tổ, Hộ gia đình và rà soát trên điện thoại.</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                        <button type="button" onclick="document.getElementById('excelImportInput').click()" class="admin-only nb-tap px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">Nhập file Excel</button>
+                        <button type="button" onclick="downloadTemplate()" class="admin-only nb-tap px-4 py-2 rounded-xl border border-indigo-300 text-indigo-700 text-sm font-semibold hover:bg-indigo-50 transition">Tải file mẫu</button>
+                    </div>
+                </section>
+
+                <!-- View 1: Mục lục theo Tổ dân cư -->
+                <div id="nbViewTo" class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-sm font-bold text-slate-800">Mục lục Tổ dân cư</h3>
+                        <span id="nbToResultInfo" class="text-xs text-slate-500">Bấm vào Tổ để mở sổ hộ</span>
+                    </div>
+                    <div id="nbToGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- View 2: Sổ Hộ gia đình -->
+                <div id="nbViewHousehold" class="hidden space-y-3">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center gap-2">
+                        <select id="nbToFilter" aria-label="Lọc theo tổ dân cư" class="flex-1 min-w-[140px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Tất cả Tổ dân cư</option>
+                        </select>
+                        <select id="nbHhStatusFilter" aria-label="Lọc trạng thái hộ" class="flex-1 min-w-[140px] px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Mọi hộ gia đình</option>
+                            <option value="missing_cccd">Có người thiếu CCCD</option>
+                            <option value="no_bhyt">Có người chưa BHYT</option>
+                            <option value="not_surveyed">Chưa khảo sát xong</option>
+                            <option value="no_vneid">Chưa có VNeID 2</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+                        <span id="nbHhCountInfo">0 hộ gia đình</span>
+                        <button type="button" onclick="switchNotebookView('to')" class="text-indigo-700 font-semibold hover:underline">← Về mục lục Tổ</button>
+                    </div>
+                    <div id="nbHhList" class="space-y-2.5"></div>
+                    <div id="nbHhMoreWrap" class="hidden text-center pt-1">
+                        <button id="nbHhLoadMoreBtn" type="button" onclick="nbLoadMoreHouseholds()" class="nb-tap px-5 py-2.5 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-700 text-sm font-semibold transition">Xem thêm hộ gia đình</button>
+                    </div>
+                </div>
+
+                <!-- View 3: Tra cứu & Rà soát thực địa -->
+                <div id="nbViewQuick" class="hidden space-y-3">
+                    <div id="nbQuickChips" class="flex items-center gap-2 overflow-x-auto nb-no-scrollbar pb-1 -mx-0.5 px-0.5"></div>
+                    <div class="flex items-center justify-between px-1 gap-2">
+                        <span id="nbQuickCountInfo" class="text-xs text-slate-600 font-medium">0 nhân khẩu</span>
+                        <select id="nbQuickToFilter" aria-label="Lọc tổ khi rà soát" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Tất cả Tổ</option>
+                        </select>
+                    </div>
+                    <div id="nbQuickList" class="space-y-2.5"></div>
+                    <div id="nbQuickMoreWrap" class="hidden text-center pt-1">
+                        <button id="nbQuickLoadMoreBtn" type="button" onclick="nbLoadMoreQuick()" class="nb-tap px-5 py-2.5 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-indigo-700 text-sm font-semibold transition">Xem thêm nhân khẩu</button>
+                    </div>
+                </div>
+
+                <!-- View 4: Ghi chú thực địa cá nhân -->
+                <div id="nbViewNotes" class="hidden space-y-3">
+                    <form id="nbNoteForm" onsubmit="nbAddNote(event)" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">Ghi chép thực địa</h3>
+                            <span class="text-[11px] text-slate-500">Lưu riêng trên máy này</span>
+                        </div>
+                        <textarea id="nbNoteText" rows="2" required maxlength="400" placeholder="Ví dụ: Ghé hộ ông A Tổ 3 kiểm tra lại giấy tạm trú..." aria-label="Nội dung ghi chú" class="w-full px-3 py-2.5 text-base sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="nbNoteTo" aria-label="Tổ liên quan" class="flex-1 min-w-[120px] px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="">Chung toàn ấp</option>
+                            </select>
+                            <select id="nbNoteTag" aria-label="Phân loại ghi chú" class="flex-1 min-w-[130px] px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="Cần rà soát">Cần rà soát</option>
+                                <option value="Bổ sung giấy tờ">Bổ sung giấy tờ</option>
+                                <option value="Liên hệ">Liên hệ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
+                            <button type="submit" class="nb-tap px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 shrink-0">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Lưu ghi chú</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs">
+                            <button id="nbNoteFilterAll" type="button" onclick="nbSetNoteFilter('all')" class="px-2.5 py-1 rounded-md bg-white text-indigo-700 font-semibold shadow-xs">Tất cả</button>
+                            <button id="nbNoteFilterTodo" type="button" onclick="nbSetNoteFilter('todo')" class="px-2.5 py-1 rounded-md text-slate-600 font-medium">Chưa xong</button>
+                            <button id="nbNoteFilterDone" type="button" onclick="nbSetNoteFilter('done')" class="px-2.5 py-1 rounded-md text-slate-600 font-medium">Đã xong</button>
+                        </div>
+                        <button id="nbUndoNoteBtn" type="button" onclick="nbUndoDeleteNote()" class="hidden text-xs font-semibold text-amber-700 hover:underline">Hoàn tác xóa</button>
+                    </div>
+                    <div id="nbNotesList" class="space-y-2"></div>
+                </div>
+            </div>
         </main>
         <!-- Mobile Bottom Navigation Bar -->
         <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-lg">
@@ -642,7 +855,11 @@
                 <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
                 <span class="text-[11px]">Chuyên đề</span>
             </button>
-            <button id="bTabBtnInvite" type="button" onclick="switchTab('invite')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500">
+            <button id="bTabBtnNotebook" type="button" onclick="switchTab('notebook')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-[11px]">Sổ tay</span>
+            </button>
+            <button id="bTabBtnInvite" type="button" onclick="switchTab('invite')" class="flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500">
                 <i data-lucide="mail" class="w-5 h-5"></i>
                 <span class="text-[11px]">Thư mời</span>
             </button>
@@ -1753,7 +1970,8 @@
                 adminState.config.maskPII = Boolean(checked);
                 saveAdminConfig();
                 renderTable();
-                renderReportTab();
+                if (typeof renderReports === 'function') renderReports();
+                if (typeof renderNotebook === 'function') renderNotebook();
                 addAuditLog('Cấu hình che PII', checked ? 'Bật che CCCD/SĐT' : 'Tắt che CCCD/SĐT');
                 showToast(checked ? 'Đã bật chế độ che CCCD và SĐT.' : 'Đã hiển thị đầy đủ CCCD và SĐT.');
             }
@@ -2089,6 +2307,10 @@
                 renderOverview();
                 renderTable();
                 renderReports();
+                if (typeof renderNotebook === 'function') {
+                    populateNotebookToDropdowns();
+                    renderNotebook();
+                }
             }
 
             function sortFiltered() {
@@ -2855,30 +3077,35 @@
                 document.getElementById('tabList').classList.toggle('hidden', tab !== 'list');
                 document.getElementById('tabReport').classList.toggle('hidden', tab !== 'report');
                 document.getElementById('tabInvite').classList.toggle('hidden', tab !== 'invite');
+                const nbTab = document.getElementById('tabNotebook');
+                if (nbTab) nbTab.classList.toggle('hidden', tab !== 'notebook');
+                const gFilter = document.getElementById('globalFilterBar');
+                if (gFilter) gFilter.classList.toggle('hidden', tab === 'notebook');
 
                 const map = {
                     overview: 'Overview',
                     list: 'List',
                     report: 'Report',
-                    invite: 'Invite'
+                    invite: 'Invite',
+                    notebook: 'Notebook'
                 };
                 Object.keys(map).forEach(k => {
                     const dBtn = document.getElementById('tabBtn' + map[k]);
                     const mBtn = document.getElementById('mTabBtn' + map[k]);
                     const bBtn = document.getElementById('bTabBtn' + map[k]);
                     if (k === tab) {
-                        dBtn.className = 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition bg-white text-indigo-700 shadow-sm';
-                        mBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-indigo-50 text-indigo-700';
-                        if (bBtn)
-                            bBtn.className = 'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-indigo-600 font-semibold';
+                        if (dBtn) dBtn.className = 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition bg-white text-indigo-700 shadow-sm';
+                        if (mBtn) mBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-indigo-50 text-indigo-700';
+                        if (bBtn) bBtn.className = 'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-indigo-600 font-semibold';
                     } else {
-                        dBtn.className = 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900';
-                        mBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600';
-                        if (bBtn)
-                            bBtn.className = 'flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-500';
+                        if (dBtn) dBtn.className = 'tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-slate-900';
+                        if (mBtn) mBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap text-slate-600';
+                        if (bBtn) bBtn.className = 'flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-500';
                     }
+                });
+                if (tab === 'notebook' && typeof renderNotebook === 'function') {
+                    renderNotebook();
                 }
-                );
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
@@ -3077,12 +3304,18 @@
                     const ageStr = age !== null ? `${age} tuổi` : '';
                     const div = document.createElement('div');
                     div.className = isHl ? 'bg-amber-50/80 border-2 border-amber-400 rounded-xl p-3 text-xs space-y-1.5' : 'bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5';
+                    const phoneRaw = String(m.sdt || '').replace(/[^0-9+]/g, '');
+                    const phoneLink = phoneRaw && !(adminState.config && adminState.config.maskPII) ? `<a href="tel:${escapeHtml(phoneRaw)}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100">Gọi</a>` : '';
+                    const copyCccdBtn = m.cccd ? `<button type="button" onclick="copyText('${escapeHtml(m.cccd)}')" class="ml-1 text-indigo-600 hover:underline font-medium">Chép</button>` : '';
+                    const bhytOk = (m.bhyt || '').trim().toLowerCase() === 'có';
+                    const vneidOk = (m.vneid2 || '').trim().toLowerCase() === 'có';
+                    const ksOk = (m.tinhTrangKS || '').toLowerCase().includes('đã khảo sát');
                     div.innerHTML = `
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-slate-400">#${i + 1}</span>
               <span class="text-sm font-bold text-slate-900">${escapeHtml(m.hoTen)}</span>
-              ${m.hoTen === first.chuHo ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">Chủ hộ</span>' : ''}
+              ${m.hoTen === first.chuHo || normalizeVi(m.quanHe) === 'chu ho' ? '<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">Chủ hộ</span>' : (m.quanHe ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-medium">${escapeHtml(m.quanHe)}</span>` : '')}
               ${isHl ? '<span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-bold">Đang chọn</span>' : ''}
             </div>
             <div class="flex items-center gap-2">
@@ -3093,7 +3326,16 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-600">
             <div><span class="text-slate-400">Sinh:</span> ${escapeHtml(m.dobStr || '—')} ${ageStr ? '(' + ageStr + ')' : ''}</div>
             <div><span class="text-slate-400">Giới tính:</span> ${escapeHtml(m.gioiTinh || '—')}</div>
-            <div class="col-span-2"><span class="text-slate-400">CCCD:</span> <span class="font-mono">${escapeHtml(maskPiiValue(m.cccd, 'cccd'))}</span></div>
+            <div class="col-span-2"><span class="text-slate-400">CCCD:</span> <span class="font-mono">${escapeHtml(maskPiiValue(m.cccd, 'cccd'))}</span>${copyCccdBtn}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-slate-600">
+            <div><span class="text-slate-400">SĐT:</span> <span class="font-mono">${escapeHtml(maskPiiValue(m.sdt, 'sdt'))}</span></div>
+            ${phoneLink}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${bhytOk ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">BHYT: ${bhytOk ? 'Có' : 'Chưa'}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${vneidOk ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">VNeID 2: ${vneidOk ? 'Có' : 'Chưa'}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium ${ksOk ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700'}">${ksOk ? 'Đã khảo sát' : 'Chưa khảo sát'}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-slate-600">
             <div><span class="text-slate-400">Cha:</span> ${escapeHtml(m.hoTenCha || '—')} • <span class="text-slate-400">Mẹ:</span> ${escapeHtml(m.hoTenMe || '—')}</div>
@@ -3836,6 +4078,586 @@
                 }
             }
 
+            // ===== SỔ TAY ĐIỆN TỬ (MOBILE HANDBOOK) =====
+            const NB_NOTES_KEY = 'hai_van_field_notes_v1';
+            const NB_HH_STEP = 20;
+            const NB_QUICK_STEP = 25;
+            let nbView = 'to';
+            let nbQuickChip = 'all';
+            let nbHhLimit = NB_HH_STEP;
+            let nbQuickLimit = NB_QUICK_STEP;
+            let nbNoteFilter = 'all';
+            let nbLastDeletedNote = null;
+
+            function getNotebookHouseholdKey(r) {
+                if (r.hsct) return r.hsct;
+                if (r.maHo) return r.maHo;
+                if (r.soHo) return `${r.toDanCu || 'ChuaPhanTo'}-${r.soHo}`;
+                return `_single_${r.id}`;
+            }
+
+            function buildNotebookHouseholds(list) {
+                const map = new Map();
+                list.forEach(r => {
+                    const key = getNotebookHouseholdKey(r);
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            key,
+                            hsct: r.hsct || '',
+                            maHo: r.maHo || '',
+                            soHo: r.soHo || '',
+                            toDanCu: r.toDanCu || 'Chưa phân tổ',
+                            chuHo: r.chuHo || r.hoTen || 'Chưa rõ',
+                            address: r.noiOHienTai || r.noiThuongTru || '',
+                            members: []
+                        });
+                    }
+                    const hh = map.get(key);
+                    hh.members.push(r);
+                    if (normalizeVi(r.quanHe) === 'chu ho') {
+                        hh.chuHo = r.chuHo || r.hoTen;
+                    }
+                    if (!hh.address && (r.noiOHienTai || r.noiThuongTru)) {
+                        hh.address = r.noiOHienTai || r.noiThuongTru;
+                    }
+                });
+                const arr = Array.from(map.values());
+                arr.sort((a, b) => {
+                    const tCmp = sortToNames(a.toDanCu, b.toDanCu);
+                    if (tCmp !== 0) return tCmp;
+                    const na = parseInt(String(a.soHo || '').replace(/\D/g, ''), 10);
+                    const nb = parseInt(String(b.soHo || '').replace(/\D/g, ''), 10);
+                    if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+                    return a.chuHo.localeCompare(b.chuHo, 'vi');
+                });
+                return arr;
+            }
+
+            function populateNotebookToDropdowns() {
+                const toSet = new Set();
+                allResidents.forEach(r => { if (r.toDanCu) toSet.add(r.toDanCu); });
+                const sorted = Array.from(toSet).sort(sortToNames);
+                [
+                    ['nbToFilter', 'Tất cả Tổ dân cư'],
+                    ['nbQuickToFilter', 'Tất cả Tổ'],
+                    ['nbNoteTo', 'Chung toàn ấp']
+                ].forEach(([id, label]) => {
+                    const el = document.getElementById(id);
+                    if (!el) return;
+                    const cur = el.value;
+                    el.innerHTML = `<option value="">${label}</option>` + sorted.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+                    if (cur && sorted.includes(cur)) el.value = cur;
+                });
+            }
+
+            function switchNotebookView(view) {
+                nbView = view;
+                ['to', 'household', 'quick', 'notes'].forEach(v => {
+                    const cap = v.charAt(0).toUpperCase() + v.slice(1);
+                    const panel = document.getElementById('nbView' + cap);
+                    const btn = document.getElementById('nbSubBtn' + cap);
+                    if (panel) panel.classList.toggle('hidden', v !== view);
+                    if (btn) {
+                        btn.className = v === view
+                            ? 'nb-tap nb-subtab-active rounded-lg px-2 py-2 text-xs font-semibold flex flex-col sm:flex-row items-center justify-center gap-1 transition relative'
+                            : 'nb-tap rounded-lg px-2 py-2 text-xs font-medium text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-1 transition relative';
+                    }
+                });
+                renderNotebook();
+            }
+
+            function nbResetToOverview() {
+                nbClearSearch(false);
+                const toEl = document.getElementById('nbToFilter');
+                if (toEl) toEl.value = '';
+                const stEl = document.getElementById('nbHhStatusFilter');
+                if (stEl) stEl.value = '';
+                nbQuickChip = 'all';
+                nbHhLimit = NB_HH_STEP;
+                nbQuickLimit = NB_QUICK_STEP;
+                switchNotebookView('to');
+            }
+
+            function nbClearSearch(shouldRender = true) {
+                const inp = document.getElementById('nbSearchInput');
+                const clr = document.getElementById('nbSearchClearBtn');
+                if (inp) inp.value = '';
+                if (clr) clr.classList.add('hidden');
+                nbHhLimit = NB_HH_STEP;
+                nbQuickLimit = NB_QUICK_STEP;
+                if (shouldRender) renderNotebook();
+            }
+
+            function nbOpenToHouseholds(toName) {
+                const toEl = document.getElementById('nbToFilter');
+                if (toEl) toEl.value = toName === 'Chưa phân tổ' ? '' : toName;
+                nbHhLimit = NB_HH_STEP;
+                switchNotebookView('household');
+            }
+
+            function nbLoadMoreHouseholds() {
+                nbHhLimit += NB_HH_STEP;
+                renderNotebookHouseholds(nbGetQuery());
+            }
+
+            function nbLoadMoreQuick() {
+                nbQuickLimit += NB_QUICK_STEP;
+                renderNotebookQuick(nbGetQuery());
+            }
+
+            function nbGetQuery() {
+                const inp = document.getElementById('nbSearchInput');
+                return inp ? normalizeVi(inp.value.trim()).replace(/\s+/g, ' ') : '';
+            }
+
+            function nbMatchesPerson(r, q) {
+                if (!q) return true;
+                const hay = normalizeVi(`${r.hoTen} ${r.chuHo} ${r.cccd} ${r.sdt} ${r.maHo} ${r.hsct} ${r.soHo} ${r.toDanCu} ${r.noiOHienTai} ${r.noiThuongTru}`);
+                const tokens = q.split(' ').filter(Boolean);
+                return tokens.every(t => hay.includes(t));
+            }
+
+            function renderNotebook() {
+                const yearEl = document.getElementById('nbCoverYear');
+                if (yearEl) yearEl.textContent = CURRENT_YEAR;
+
+                const allHouseholds = buildNotebookHouseholds(allResidents);
+                const toSet = new Set();
+                let presentCount = 0;
+                allResidents.forEach(r => {
+                    if (r.toDanCu) toSet.add(r.toDanCu);
+                    if (normalizeStatusGroup(r.tinhTrang) === 'Thường trú') presentCount++;
+                });
+                const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                setTxt('nbStatTotal', allResidents.length.toLocaleString('vi-VN'));
+                setTxt('nbStatHouseholds', allHouseholds.length.toLocaleString('vi-VN'));
+                setTxt('nbStatTos', toSet.size.toLocaleString('vi-VN'));
+                setTxt('nbStatPresent', presentCount.toLocaleString('vi-VN'));
+
+                const emptyState = document.getElementById('nbEmptyDataState');
+                const hasData = allResidents.length > 0;
+                if (emptyState) emptyState.classList.toggle('hidden', hasData || nbView === 'notes');
+
+                const q = nbGetQuery();
+                const clr = document.getElementById('nbSearchClearBtn');
+                if (clr) clr.classList.toggle('hidden', !q);
+
+                if (nbView === 'to') {
+                    renderNotebookToGrid(allHouseholds, q);
+                } else if (nbView === 'household') {
+                    renderNotebookHouseholds(q);
+                } else if (nbView === 'quick') {
+                    renderNotebookQuick(q);
+                }
+                renderNotebookNotesBadge();
+                if (nbView === 'notes') {
+                    renderNotebookNotes();
+                }
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            function renderNotebookToGrid(allHouseholds, q) {
+                const grid = document.getElementById('nbToGrid');
+                const info = document.getElementById('nbToResultInfo');
+                if (!grid) return;
+                if (!allResidents.length) {
+                    grid.innerHTML = '';
+                    if (info) info.textContent = '0 tổ dân cư';
+                    return;
+                }
+                const toMap = {};
+                allResidents.forEach(r => {
+                    const t = r.toDanCu || 'Chưa phân tổ';
+                    if (!toMap[t]) {
+                        toMap[t] = { total: 0, hhKeys: new Set(), male: 0, female: 0, present: 0, absent: 0, bhyt: 0, missingCccd: 0, over60: 0, under18: 0 };
+                    }
+                    const s = toMap[t];
+                    s.total++;
+                    s.hhKeys.add(getNotebookHouseholdKey(r));
+                    if (r.gioiTinh === 'Nam') s.male++;
+                    if (r.gioiTinh === 'Nữ') s.female++;
+                    const sg = normalizeStatusGroup(r.tinhTrang);
+                    if (sg === 'Thường trú') s.present++;
+                    if (sg === 'Tạm trú') s.absent++;
+                    if ((r.bhyt || '').trim().toLowerCase() === 'có') s.bhyt++;
+                    if (!r.cccd || r.cccd === '0' || r.cccd.length < 9) s.missingCccd++;
+                    const a = getAge(r);
+                    if (a !== null) {
+                        if (a >= 60) s.over60++;
+                        if (a < 18) s.under18++;
+                    }
+                });
+                let keys = Object.keys(toMap).sort(sortToNames);
+                if (q) {
+                    keys = keys.filter(k => normalizeVi(k).includes(q) || allResidents.some(r => (r.toDanCu || 'Chưa phân tổ') === k && nbMatchesPerson(r, q)));
+                }
+                if (info) info.textContent = `${keys.length} tổ dân cư • Bấm để xem hộ`;
+                if (!keys.length) {
+                    grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Không tìm thấy Tổ phù hợp với từ khóa.</div>';
+                    return;
+                }
+                grid.innerHTML = keys.map(k => {
+                    const s = toMap[k];
+                    const malePct = s.total ? Math.round((s.male / s.total) * 100) : 50;
+                    const bhytPct = s.total ? Math.round((s.bhyt / s.total) * 100) : 0;
+                    const safeK = escapeHtml(k);
+                    const jsK = k.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    return `
+                    <button type="button" onclick="nbOpenToHouseholds('${jsK}')" class="nb-card text-left w-full bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 p-4 space-y-3 shadow-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-base font-bold text-slate-900">${safeK}</div>
+                                <div class="text-xs text-slate-500 mt-0.5 tabular-nums">${s.hhKeys.size.toLocaleString('vi-VN')} hộ • ${s.total.toLocaleString('vi-VN')} nhân khẩu</div>
+                            </div>
+                            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px] font-medium mb-1 tabular-nums">
+                                <span class="text-sky-700">Nam: ${s.male}</span>
+                                <span class="text-rose-600">Nữ: ${s.female}</span>
+                            </div>
+                            <div class="h-1.5 w-full rounded-full bg-rose-200 overflow-hidden">
+                                <div class="h-full bg-sky-600 rounded-full" style="width:${malePct}%"></div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-medium tabular-nums">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">TT: ${s.present}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Tạm trú: ${s.absent}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">BHYT: ${bhytPct}%</span>
+                            ${s.missingCccd > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">Thiếu CCCD: ${s.missingCccd}</span>` : ''}
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                            <span>&lt;18 tuổi: <strong class="text-slate-700">${s.under18}</strong></span>
+                            <span>60+ tuổi: <strong class="text-slate-700">${s.over60}</strong></span>
+                        </div>
+                    </button>`;
+                }).join('');
+            }
+
+            function renderNotebookHouseholds(q) {
+                const listEl = document.getElementById('nbHhList');
+                const infoEl = document.getElementById('nbHhCountInfo');
+                const moreWrap = document.getElementById('nbHhMoreWrap');
+                const toVal = (document.getElementById('nbToFilter') || {}).value || '';
+                const stVal = (document.getElementById('nbHhStatusFilter') || {}).value || '';
+                if (!listEl) return;
+                if (!allResidents.length) {
+                    listEl.innerHTML = '';
+                    if (infoEl) infoEl.textContent = '0 hộ gia đình';
+                    if (moreWrap) moreWrap.classList.add('hidden');
+                    return;
+                }
+                let hhs = buildNotebookHouseholds(allResidents);
+                if (toVal) hhs = hhs.filter(h => h.toDanCu === toVal);
+                if (q) {
+                    hhs = hhs.filter(h => normalizeVi(`${h.chuHo} ${h.maHo} ${h.soHo} ${h.address} ${h.toDanCu}`).includes(q) || h.members.some(m => nbMatchesPerson(m, q)));
+                }
+                if (stVal === 'missing_cccd') {
+                    hhs = hhs.filter(h => h.members.some(m => !m.cccd || m.cccd === '0' || m.cccd.length < 9));
+                } else if (stVal === 'no_bhyt') {
+                    hhs = hhs.filter(h => h.members.some(m => (m.bhyt || '').trim().toLowerCase() !== 'có'));
+                } else if (stVal === 'not_surveyed') {
+                    hhs = hhs.filter(h => h.members.some(m => !(m.tinhTrangKS || '').toLowerCase().includes('đã khảo sát')));
+                } else if (stVal === 'no_vneid') {
+                    hhs = hhs.filter(h => h.members.some(m => (m.vneid2 || '').trim().toLowerCase() !== 'có'));
+                }
+                if (infoEl) infoEl.textContent = `Hiển thị ${Math.min(nbHhLimit, hhs.length).toLocaleString('vi-VN')} / ${hhs.length.toLocaleString('vi-VN')} hộ gia đình`;
+                if (!hhs.length) {
+                    listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Không tìm thấy hộ gia đình phù hợp.</div>';
+                    if (moreWrap) moreWrap.classList.add('hidden');
+                    return;
+                }
+                const slice = hhs.slice(0, nbHhLimit);
+                listEl.innerHTML = slice.map(h => {
+                    const missingCccd = h.members.filter(m => !m.cccd || m.cccd === '0' || m.cccd.length < 9).length;
+                    const noBhyt = h.members.filter(m => (m.bhyt || '').trim().toLowerCase() !== 'có').length;
+                    const firstPhone = (h.members.find(m => m.sdt) || {}).sdt || '';
+                    const cleanPhone = String(firstPhone).replace(/[^0-9+]/g, '');
+                    const previewNames = h.members.slice(0, 3).map(m => m.hoTen).join(', ') + (h.members.length > 3 ? ` (+${h.members.length - 3})` : '');
+                    const openTarget = h.hsct ? `openHouseholdModal('${h.hsct.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${h.members[0].id})` : `nbOpenSyntheticHousehold(${h.members[0].id})`;
+                    return `
+                    <article class="nb-card bg-white rounded-2xl border border-slate-200 hover:border-indigo-400 p-3.5 sm:p-4 space-y-2.5 shadow-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${escapeHtml(h.toDanCu)}</span>
+                                    ${h.maHo ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-mono">${escapeHtml(h.maHo)}</span>` : ''}
+                                    <span class="text-[11px] text-slate-500 font-medium tabular-nums">${h.members.length} nhân khẩu</span>
+                                </div>
+                                <h4 class="text-base font-bold text-slate-900 mt-1.5 leading-snug break-words">Hộ: ${escapeHtml(h.chuHo)}</h4>
+                                ${h.address ? `<p class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(h.address)}</p>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2">
+                            <span class="text-slate-400">Thành viên:</span> ${escapeHtml(previewNames)}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${missingCccd ? `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[11px] font-medium">Thiếu CCCD: ${missingCccd}</span>` : '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium">Đủ CCCD</span>'}
+                            ${noBhyt ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-medium">Chưa BHYT: ${noBhyt}</span>` : '<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-medium">Đủ BHYT</span>'}
+                        </div>
+                        <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
+                            <button type="button" onclick="${openTarget}" class="nb-tap flex-1 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition inline-flex items-center justify-center gap-1.5">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                                <span>Mở phiếu hộ</span>
+                            </button>
+                            ${cleanPhone && !(adminState.config && adminState.config.maskPII) ? `<a href="tel:${escapeHtml(cleanPhone)}" class="nb-tap px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition inline-flex items-center justify-center gap-1.5 shrink-0" aria-label="Gọi điện hộ ${escapeHtml(h.chuHo)}"><i data-lucide="phone" class="w-4 h-4"></i><span>Gọi</span></a>` : ''}
+                        </div>
+                    </article>`;
+                }).join('');
+                if (moreWrap) moreWrap.classList.toggle('hidden', hhs.length <= nbHhLimit);
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            function nbOpenSyntheticHousehold(personId) {
+                const p = allResidents.find(r => r.id === personId);
+                if (!p) return;
+                const key = getNotebookHouseholdKey(p);
+                currentHouseholdHsct = p.maHo || key;
+                currentHouseholdMembers = allResidents.filter(r => getNotebookHouseholdKey(r) === key);
+                if (!currentHouseholdMembers.length) currentHouseholdMembers = [p];
+                const first = currentHouseholdMembers[0];
+                document.getElementById('hhModalHsct').textContent = `Mã hộ: ${first.maHo || '—'}`;
+                document.getElementById('hhModalTitle').textContent = `Chủ hộ: ${first.chuHo || first.hoTen}`;
+                document.getElementById('hhModalSubtitle').textContent = `${first.toDanCu || ''} • ${currentHouseholdMembers.length} thành viên • ${first.noiThuongTru || first.noiOHienTai || ''}`;
+                const body = document.getElementById('hhModalBody');
+                body.innerHTML = currentHouseholdMembers.map((m, i) => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-900">#${i + 1} ${escapeHtml(m.hoTen)}</span>
+                            <button type="button" onclick="closeHouseholdModal(); openPersonModal(${m.id});" class="admin-only text-indigo-600 font-semibold">Sửa</button>
+                        </div>
+                        <div class="text-slate-600">Sinh: ${escapeHtml(m.dobStr || '—')} • ${escapeHtml(m.gioiTinh || '—')} • CCCD: <span class="font-mono">${escapeHtml(maskPiiValue(m.cccd, 'cccd'))}</span></div>
+                    </div>`).join('');
+                document.getElementById('householdModal').classList.remove('hidden');
+            }
+
+            function nbGetQuickFilters() {
+                return [
+                    { key: 'all', label: 'Tất cả', fn: () => true },
+                    { key: 'missing_cccd', label: 'Thiếu CCCD', fn: r => !r.cccd || r.cccd === '0' || r.cccd.length < 9 },
+                    { key: 'no_bhyt', label: 'Chưa BHYT', fn: r => (r.bhyt || '').trim().toLowerCase() !== 'có' },
+                    { key: 'no_vneid', label: 'Chưa VNeID 2', fn: r => (r.vneid2 || '').trim().toLowerCase() !== 'có' },
+                    { key: 'not_surveyed', label: 'Chưa khảo sát', fn: r => !(r.tinhTrangKS || '').toLowerCase().includes('đã khảo sát') },
+                    { key: 'tam_tru', label: 'Tạm trú', fn: r => normalizeStatusGroup(r.tinhTrang) === 'Tạm trú' },
+                    { key: 'elderly', label: 'Cao tuổi 60+', fn: r => { const a = getAge(r); return a !== null && a >= 60; } },
+                    { key: 'children', label: 'Trẻ em <18', fn: r => { const a = getAge(r); return a !== null && a < 18; } },
+                    { key: 'nvqs', label: 'Nam NVQS 18–27', fn: r => { const a = getAge(r); return r.gioiTinh === 'Nam' && a !== null && a >= 18 && a <= 27; } }
+                ];
+            }
+
+            function nbSelectQuickChip(key) {
+                nbQuickChip = key;
+                nbQuickLimit = NB_QUICK_STEP;
+                renderNotebookQuick(nbGetQuery());
+            }
+
+            function renderNotebookQuick(q) {
+                const chipsEl = document.getElementById('nbQuickChips');
+                const listEl = document.getElementById('nbQuickList');
+                const infoEl = document.getElementById('nbQuickCountInfo');
+                const moreWrap = document.getElementById('nbQuickMoreWrap');
+                const toVal = (document.getElementById('nbQuickToFilter') || {}).value || '';
+                if (!chipsEl || !listEl) return;
+
+                const base = toVal ? allResidents.filter(r => r.toDanCu === toVal) : allResidents;
+                const defs = nbGetQuickFilters();
+                chipsEl.innerHTML = defs.map(d => {
+                    const cnt = base.filter(d.fn).length;
+                    const active = d.key === nbQuickChip;
+                    return `<button type="button" onclick="nbSelectQuickChip('${d.key}')" class="nb-tap whitespace-nowrap px-3 py-1.5 rounded-full border text-xs font-semibold transition inline-flex items-center gap-1.5 shrink-0 ${active ? 'nb-pill-active' : 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300'}">${escapeHtml(d.label)} <span class="px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${active ? 'bg-white/25 text-white' : 'bg-slate-100 text-slate-600'}">${cnt.toLocaleString('vi-VN')}</span></button>`;
+                }).join('');
+
+                if (!allResidents.length) {
+                    listEl.innerHTML = '';
+                    if (infoEl) infoEl.textContent = '0 nhân khẩu';
+                    if (moreWrap) moreWrap.classList.add('hidden');
+                    return;
+                }
+                const activeDef = defs.find(d => d.key === nbQuickChip) || defs[0];
+                const items = base.filter(activeDef.fn).filter(r => nbMatchesPerson(r, q));
+                if (infoEl) infoEl.textContent = `${activeDef.label}: ${Math.min(nbQuickLimit, items.length).toLocaleString('vi-VN')} / ${items.length.toLocaleString('vi-VN')} người`;
+                if (!items.length) {
+                    listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Không có nhân khẩu nào khớp điều kiện này.</div>';
+                    if (moreWrap) moreWrap.classList.add('hidden');
+                    return;
+                }
+                const slice = items.slice(0, nbQuickLimit);
+                listEl.innerHTML = slice.map(r => {
+                    const age = getAge(r);
+                    const phoneRaw = String(r.sdt || '').replace(/[^0-9+]/g, '');
+                    const openHh = r.hsct ? `openHouseholdModal('${r.hsct.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}', ${r.id})` : `nbOpenSyntheticHousehold(${r.id})`;
+                    return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 shadow-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${escapeHtml(r.toDanCu || 'Chưa phân tổ')}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${r.gioiTinh === 'Nam' ? 'bg-sky-50 text-sky-700' : 'bg-rose-50 text-rose-600'}">${escapeHtml(r.gioiTinh || '—')}${age !== null ? ' • ' + age + 't' : ''}</span>
+                                </div>
+                                <h4 class="text-base font-bold text-slate-900 mt-1 break-words">${escapeHtml(r.hoTen)}</h4>
+                                <p class="text-xs text-slate-500">${r.dobStr ? 'Sinh: ' + escapeHtml(r.dobStr) : 'Chưa rõ ngày sinh'} ${r.chuHo ? '• Chủ hộ: ' + escapeHtml(r.chuHo) : ''}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-2.5">
+                            <div class="min-w-0">
+                                <span class="text-[11px] text-slate-400 block">CCCD</span>
+                                <span class="font-mono font-medium text-slate-800 truncate block">${escapeHtml(maskPiiValue(r.cccd, 'cccd'))}</span>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[11px] text-slate-400 block">Điện thoại</span>
+                                <span class="font-mono font-medium text-slate-800 truncate block">${escapeHtml(maskPiiValue(r.sdt, 'sdt'))}</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <button type="button" onclick="${openHh}" class="nb-tap px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold">Xem hộ</button>
+                            ${r.cccd ? `<button type="button" onclick="copyText('${escapeHtml(r.cccd)}')" class="nb-tap px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Chép CCCD</button>` : ''}
+                            ${phoneRaw && !(adminState.config && adminState.config.maskPII) ? `<a href="tel:${escapeHtml(phoneRaw)}" class="nb-tap px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold inline-flex items-center gap-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i>Gọi</a>` : ''}
+                            <button type="button" onclick="openPersonModal(${r.id})" class="admin-only nb-tap ml-auto px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold">Sửa</button>
+                        </div>
+                    </article>`;
+                }).join('');
+                if (moreWrap) moreWrap.classList.toggle('hidden', items.length <= nbQuickLimit);
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
+            // --- Field Notes ---
+            function nbLoadNotes() {
+                try {
+                    const raw = localStorage.getItem(NB_NOTES_KEY);
+                    const arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function nbSaveNotes(notes) {
+                try {
+                    localStorage.setItem(NB_NOTES_KEY, JSON.stringify(notes));
+                } catch (e) {
+                    showToast('Không lưu được ghi chú trên trình duyệt này.');
+                }
+            }
+
+            function renderNotebookNotesBadge() {
+                const badge = document.getElementById('nbNotesCountBadge');
+                if (!badge) return;
+                const todo = nbLoadNotes().filter(n => !n.done).length;
+                badge.textContent = todo;
+                badge.classList.toggle('hidden', todo === 0);
+            }
+
+            function nbAddNote(e) {
+                e.preventDefault();
+                const txtEl = document.getElementById('nbNoteText');
+                const toEl = document.getElementById('nbNoteTo');
+                const tagEl = document.getElementById('nbNoteTag');
+                const text = (txtEl.value || '').trim();
+                if (!text) return;
+                const notes = nbLoadNotes();
+                notes.unshift({
+                    id: 'n_' + Date.now(),
+                    text,
+                    toDanCu: toEl ? toEl.value : '',
+                    tag: tagEl ? tagEl.value : 'Cần rà soát',
+                    done: false,
+                    createdAt: new Date().toLocaleString('vi-VN', { hour12: false, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+                });
+                nbSaveNotes(notes);
+                txtEl.value = '';
+                renderNotebookNotesBadge();
+                renderNotebookNotes();
+                showToast('Đã lưu ghi chú vào Sổ tay.');
+            }
+
+            function nbToggleNote(id) {
+                const notes = nbLoadNotes();
+                const target = notes.find(n => n.id === id);
+                if (!target) return;
+                target.done = !target.done;
+                nbSaveNotes(notes);
+                renderNotebookNotesBadge();
+                renderNotebookNotes();
+            }
+
+            function nbDeleteNote(id) {
+                const notes = nbLoadNotes();
+                const idx = notes.findIndex(n => n.id === id);
+                if (idx === -1) return;
+                nbLastDeletedNote = { note: notes[idx], idx };
+                notes.splice(idx, 1);
+                nbSaveNotes(notes);
+                const undoBtn = document.getElementById('nbUndoNoteBtn');
+                if (undoBtn) undoBtn.classList.remove('hidden');
+                renderNotebookNotesBadge();
+                renderNotebookNotes();
+                showToast('Đã xóa ghi chú (bấm "Hoàn tác xóa" nếu cần).');
+            }
+
+            function nbUndoDeleteNote() {
+                if (!nbLastDeletedNote) return;
+                const notes = nbLoadNotes();
+                notes.splice(Math.min(nbLastDeletedNote.idx, notes.length), 0, nbLastDeletedNote.note);
+                nbLastDeletedNote = null;
+                nbSaveNotes(notes);
+                const undoBtn = document.getElementById('nbUndoNoteBtn');
+                if (undoBtn) undoBtn.classList.add('hidden');
+                renderNotebookNotesBadge();
+                renderNotebookNotes();
+                showToast('Đã khôi phục ghi chú.');
+            }
+
+            function nbSetNoteFilter(filter) {
+                nbNoteFilter = filter;
+                ['All', 'Todo', 'Done'].forEach(k => {
+                    const btn = document.getElementById('nbNoteFilter' + k);
+                    if (!btn) return;
+                    const active = filter === k.toLowerCase();
+                    btn.className = active
+                        ? 'px-2.5 py-1 rounded-md bg-white text-indigo-700 font-semibold shadow-xs'
+                        : 'px-2.5 py-1 rounded-md text-slate-600 font-medium';
+                });
+                renderNotebookNotes();
+            }
+
+            function renderNotebookNotes() {
+                const listEl = document.getElementById('nbNotesList');
+                if (!listEl) return;
+                let notes = nbLoadNotes();
+                if (nbNoteFilter === 'todo') notes = notes.filter(n => !n.done);
+                if (nbNoteFilter === 'done') notes = notes.filter(n => n.done);
+                if (!notes.length) {
+                    listEl.innerHTML = '<div class="bg-white rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">Chưa có ghi chú nào. Thêm ghi chép cần nhớ khi đi rà soát ở trên.</div>';
+                    return;
+                }
+                const tagCls = {
+                    'Cần rà soát': 'bg-amber-50 text-amber-700',
+                    'Bổ sung giấy tờ': 'bg-rose-50 text-rose-700',
+                    'Liên hệ': 'bg-sky-50 text-sky-700',
+                    'Khác': 'bg-slate-100 text-slate-600'
+                };
+                listEl.innerHTML = notes.map(n => `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-start gap-3 ${n.done ? 'opacity-70' : ''}">
+                        <button type="button" onclick="nbToggleNote('${n.id}')" aria-label="${n.done ? 'Đánh dấu chưa xong' : 'Đánh dấu hoàn thành'}" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${n.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 bg-white hover:border-indigo-500'}">
+                            ${n.done ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                        </button>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-slate-900 leading-relaxed break-words ${n.done ? 'line-through text-slate-500' : ''}">${escapeHtml(n.text)}</p>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-2 text-[11px]">
+                                <span class="px-2 py-0.5 rounded-full font-medium ${tagCls[n.tag] || tagCls['Khác']}">${escapeHtml(n.tag || 'Ghi chú')}</span>
+                                ${n.toDanCu ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">${escapeHtml(n.toDanCu)}</span>` : ''}
+                                <span class="text-slate-400">${escapeHtml(n.createdAt || '')}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="nbDeleteNote('${n.id}')" aria-label="Xóa ghi chú" class="w-9 h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center shrink-0 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </article>`).join('');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+
             // Event Listeners
             ['searchInput', 'searchScope', 'filterTo', 'filterGender', 'filterStatus', 'filterAgeGroup', 'showWholeHouseholdToggle'].forEach(id => {
                 document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', applyFilters);
@@ -3973,6 +4795,26 @@
                     }
                     );
                 }
+                const nbSearchEl = document.getElementById('nbSearchInput');
+                if (nbSearchEl) {
+                    nbSearchEl.addEventListener('input', () => {
+                        nbHhLimit = NB_HH_STEP;
+                        nbQuickLimit = NB_QUICK_STEP;
+                        renderNotebook();
+                    });
+                }
+                ['nbToFilter', 'nbHhStatusFilter', 'nbQuickToFilter'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('change', () => {
+                            if (id === 'nbQuickToFilter') nbQuickLimit = NB_QUICK_STEP;
+                            else nbHhLimit = NB_HH_STEP;
+                            renderNotebook();
+                        });
+                    }
+                });
+                populateNotebookToDropdowns();
+                renderNotebookNotesBadge();
                 initInviteSignature();
                 renderInvitePreview();
                 if (typeof lucide !== 'undefined')
