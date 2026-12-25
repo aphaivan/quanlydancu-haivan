@@ -195,6 +195,7 @@
                 <h2 class="text-lg font-bold text-slate-900">Chưa có dữ liệu dân cư</h2>
                 <p class="mt-1 text-sm text-slate-500">Chọn file Excel hoặc CSV để nhập danh sách. Dữ liệu chỉ lưu trên trình duyệt của máy này.</p>
                 <button type="button" onclick="document.getElementById('excelImportInput').click()" class="admin-only mt-4 px-5 py-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Nhập dữ liệu</button>
+                <button type="button" onclick="downloadTemplate()" class="admin-only mt-4 ml-2 px-5 py-3 rounded-lg border border-indigo-300 text-indigo-700 text-sm font-semibold">Tải file mẫu</button>
             </section>
             <!-- Global Quick Filter Bar -->
             <section class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
@@ -423,43 +424,7 @@
                     <!-- Desktop 12-Column Table View -->
                     <div id="residentTableWrapper" class="overflow-x-auto">
                         <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
-                            <thead>
-                                <tr class="bg-slate-100/80 text-slate-600 border-b border-slate-200">
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('stt')">STT</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('hoTen')">HỌ VÀ TÊN</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('birthYear')">NGÀY SINH</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('tuoi')">TUỔI</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('gioiTinh')">GIỚI TÍNH</th>
-                                    <th class="py-3 px-3 font-semibold">SỐ ĐDCN/CCCD/CMND</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('chuHo')">HỌ VÀ TÊN CHỦ HỘ</th>
-                                    <th class="py-3 px-3 font-semibold">SỐ HỘ</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('maHo')">MÃ HỘ</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('toDanCu')">TỔ</th>
-                                    <th class="py-3 px-3 font-semibold">NƠI THƯỜNG TRÚ</th>
-                                    <th class="py-3 px-3 font-semibold">NƠI Ở HIỆN TẠI</th>
-                                    <th class="py-3 px-3 font-semibold">HỌ TÊN CHA</th>
-                                    <th class="py-3 px-3 font-semibold">HỌ TÊN MẸ</th>
-                                    <th class="py-3 px-3 font-semibold">SĐT</th>
-                                    <th class="py-3 px-3 font-semibold">NGHỀ NGHIỆP</th>
-                                    <th class="py-3 px-3 font-semibold">DÂN TỘC</th>
-                                    <th class="py-3 px-3 font-semibold">TÔN GIÁO</th>
-                                    <th class="py-3 px-3 font-semibold">QUỐC TỊCH</th>
-                                    <th class="py-3 px-3 font-semibold">HÔN NHÂN</th>
-                                    <th class="py-3 px-3 font-semibold">HỌC VẤN</th>
-                                    <th class="py-3 px-3 font-semibold">NƠI LÀM VIỆC</th>
-                                    <th class="py-3 px-3 font-semibold">NGHĨA VỤ QS</th>
-                                    <th class="py-3 px-3 font-semibold">QUAN HỆ VỚI CHỦ HỘ</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('tinhTrang')">TÌNH TRẠNG CƯ TRÚ</th>
-                                    <th class="py-3 px-3 font-semibold">SỐ GPKD</th>
-                                    <th class="py-3 px-3 font-semibold">BHYT</th>
-                                    <th class="py-3 px-3 font-semibold">BHXH</th>
-                                    <th class="py-3 px-3 font-semibold">KHÁM SK</th>
-                                    <th class="py-3 px-3 font-semibold">VNeID MỨC 2</th>
-                                    <th class="py-3 px-3 font-semibold">THIẾT BỊ THÔNG MINH</th>
-                                    <th class="py-3 px-3 font-semibold cursor-pointer hover:text-indigo-600" onclick="sortBy('tinhTrangKS')">TÌNH TRẠNG KHẢO SÁT</th>
-                                    <th class="py-3 px-3 font-semibold text-right sticky right-0 bg-slate-100/95">THAO TÁC</th>
-                                </tr>
-                            </thead>
+                            <thead><tr class="text-slate-600 bg-slate-100"><th class="py-2.5 px-3 font-semibold whitespace-nowrap">STT</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Tổ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Hộ thứ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Mã hộ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Chủ hộ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Họ và tên</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Quan hệ với chủ hộ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Ngày sinh</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Tuổi</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Giới tính</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Số ĐDCN/CCCD</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Số điện thoại</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Nơi thường trú</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Nơi ở hiện tại</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Họ tên cha</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Họ tên mẹ</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Tình trạng cư trú</th><th class="py-2.5 px-3 font-semibold whitespace-nowrap">Thao tác</th></tr></thead>
                             <tbody id="residentTableBody" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
@@ -1131,7 +1096,8 @@
         </div>
         <script>
             const CURRENT_YEAR = new Date().getFullYear();
-            const STORAGE_KEY = 'hai_van_dan_cu_v2';
+            const STORAGE_KEY = 'hai_van_dan_cu_v3';
+            try { localStorage.removeItem('hai_van_dan_cu_v2'); } catch (e) {} // xóa dữ liệu dân cư cũ
             const ADMIN_AUTH_KEY = 'hai_van_admin_auth_v1';
             const ADMIN_SESSION_KEY = 'hai_van_admin_session_v1';
             const ADMIN_LOG_KEY = 'hai_van_admin_logs_v1';
@@ -2533,7 +2499,7 @@
                 tbody.innerHTML = '';
 
                 if (slice.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="33" class="py-10 text-center text-slate-400">Không tìm thấy nhân khẩu phù hợp với bộ lọc hiện tại.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="18" class="py-10 text-center text-slate-400">Không tìm thấy nhân khẩu phù hợp với bộ lọc hiện tại.</td></tr>`;
                 } else {
                     slice.forEach( (r, idx) => {
                         const stGroup = normalizeStatusGroup(r.tinhTrang);
@@ -2551,7 +2517,7 @@
                             const hhMembersCount = r.hsct ? activeList.filter(x => x.hsct === r.hsct).length : 1;
                             const hhTr = document.createElement('tr');
                             hhTr.className = 'bg-indigo-50/90 border-y border-indigo-200';
-                            hhTr.innerHTML = `<td colspan="33" class="py-2 px-3 text-xs font-semibold text-indigo-800">
+                            hhTr.innerHTML = `<td colspan="18" class="py-2 px-3 text-xs font-semibold text-indigo-800">
               <div class="flex items-center justify-between gap-2">
                 <span>Hộ: ${escapeHtml(r.chuHo || r.hoTen)} ${r.maHo ? '• Mã hộ: ' + escapeHtml(r.maHo) : ''} ${r.soHo ? '• Số hộ: ' + escapeHtml(r.soHo) : ''} • ${hhMembersCount} nhân khẩu</span>
                 ${r.hsct ? `<button type="button" onclick="openHouseholdModal('${escapeHtml(r.hsct)}', ${r.id})" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] hover:bg-indigo-700">Xem chi tiết hộ</button>` : ''}
@@ -2565,42 +2531,24 @@
                         const tr = document.createElement('tr');
                         tr.className = isMatch ? 'bg-amber-50/70 hover:bg-amber-50 transition' : 'hover:bg-slate-50 transition';
                         tr.innerHTML = `
-            <td class="py-2.5 px-3 text-slate-500 tabular-nums">${start + idx + 1}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-900">
-              ${escapeHtml(r.hoTen)}
-              ${isMatch ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 text-[10px] font-bold">Khớp</span>' : ''}
-            </td>
-            <td class="py-2.5 px-3 text-slate-700 tabular-nums">${escapeHtml(r.dobStr || '—')}</td>
-            <td class="py-2.5 px-3 text-slate-700 tabular-nums">${r.tuoi !== null && r.tuoi !== undefined ? r.tuoi : '—'}</td>
-            <td class="py-2.5 px-3">${r.gioiTinh === 'Nam' ? '<span class="text-sky-700 font-medium">Nam</span>' : '<span class="text-rose-600 font-medium">Nữ</span>'}</td>
-            <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHtml(maskPiiValue(r.cccd, 'cccd'))}</td>
-            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(r.chuHo || '—')}</td>
-            <td class="py-2.5 px-3 text-slate-600 tabular-nums">${escapeHtml(r.soHo || '—')}</td>
-            <td class="py-2.5 px-3 font-mono text-indigo-700 font-medium">${escapeHtml(r.maHo || '—')}</td>
-            <td class="py-2.5 px-3 font-medium text-indigo-700">${escapeHtml(r.toDanCu || '—')}</td>
-            <td class="py-2.5 px-3 max-w-[240px] truncate" title="${escapeHtml(r.noiThuongTru)}">${escapeHtml(r.noiThuongTru || '—')}</td>
-            <td class="py-2.5 px-3 max-w-[240px] truncate" title="${escapeHtml(r.noiOHienTai)}">${escapeHtml(r.noiOHienTai || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.hoTenCha || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.hoTenMe || '—')}</td>
-            <td class="py-2.5 px-3 font-mono text-slate-700">${escapeHtml(maskPiiValue(r.sdt, 'sdt'))}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.ngheNghiep || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.danToc || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.tonGiao || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.quocTich || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.honNhan || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.hocVan || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.noiLamViec || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.nghiaVuQS || '—')}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.quanHe || '—')}</td>
-            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeCls}">${escapeHtml(r.tinhTrang || 'Trống')}</span></td>
-            <td class="py-2.5 px-3">${escapeHtml(r.soGPKD || '—')}</td>
-            <td class="py-2.5 px-3">${ynBadge(r.bhyt)}</td>
-            <td class="py-2.5 px-3">${ynBadge(r.bhxh)}</td>
-            <td class="py-2.5 px-3">${ynBadge(r.khamSK)}</td>
-            <td class="py-2.5 px-3">${ynBadge(r.vneid2)}</td>
-            <td class="py-2.5 px-3">${escapeHtml(r.thietBiTM || '—')}</td>
-            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${ksBadge}">${escapeHtml(r.tinhTrangKS || '—')}</span></td>
-            <td class="py-2.5 px-3 text-right sticky right-0 ${isMatch ? 'bg-amber-50/95' : 'bg-white/95'}">
+            <td class="py-2.5 px-3 whitespace-nowrap ">${start + idx + 1}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.toDanCu || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.soHo || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.maHo || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.chuHo || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(r.hoTen)}${isMatch ? ' <span class="px-1.5 rounded bg-amber-200 text-[10px]">Khớp</span>' : ''}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.quanHe || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.dobStr || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${r.tuoi ?? '—'}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.gioiTinh || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(maskPiiValue(r.cccd, 'cccd'))}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(maskPiiValue(r.sdt, 'sdt'))}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.noiThuongTru || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.noiOHienTai || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.hoTenCha || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap ">${escapeHtml(r.hoTenMe || '—')}</td>
+<td class="py-2.5 px-3 whitespace-nowrap "><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${badgeCls}">${escapeHtml(r.tinhTrang || 'Trống')}</span></td>
+<td class="py-2.5 px-3 text-right sticky right-0 ${isMatch ? 'bg-amber-50/95' : 'bg-white/95'}">
               ${r.hsct ? `<button type="button" onclick="openHouseholdModal('${escapeHtml(r.hsct)}', ${r.id})" class="text-emerald-700 hover:text-emerald-900 mr-2 font-medium">Xem hộ</button>` : ''}
               <button onclick="openPersonModal(${r.id})" class="admin-only text-indigo-600 hover:text-indigo-800 mr-2 font-medium">Sửa</button>
               <button onclick="confirmDeletePerson(${r.id})" class="admin-only text-rose-600 hover:text-rose-800 font-medium">Xóa</button>
@@ -2829,6 +2777,21 @@
                 exportRecordsToExcel(activeGroup.items, `Bao_cao_${activeGroup.key}_Hai_Van.xlsx`);
             }
 
+            const TEMPLATE_COLS = ['STT', 'Tổ', 'Hộ thứ', 'Mã hộ', 'Chủ hộ', 'Họ và tên', 'Quan hệ với chủ hộ', 'Ngày sinh', 'Tuổi', 'Giới tính', 'Số ĐDCN/CCCD', 'Số điện thoại', 'Nơi thường trú', 'Nơi ở hiện tại', 'Họ tên cha', 'Họ tên mẹ', 'Tình trạng cư trú'];
+
+            function buildSheet(cols, rows) {
+                const ws = XLSX.utils.aoa_to_sheet([['DANH SÁCH TỔNG NHÂN KHẨU'], cols, ...rows.map(r => cols.map(c => r[c] ?? ''))]);
+                ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: TEMPLATE_COLS.length - 1 } }];
+                ws['!cols'] = cols.map(c => ({ wch: /Nơi/.test(c) ? 32 : /tên|Chủ|CCCD/.test(c) ? 22 : 12 }));
+                return ws;
+            }
+
+            function downloadTemplate() {
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, buildSheet(TEMPLATE_COLS, []), 'Sheet1');
+                XLSX.writeFile(wb, 'MAU_DS_THONG_KE.xlsx');
+            }
+
             function exportExcel() {
                 exportRecordsToExcel(filteredResidents, 'Thong_ke_Dan_cu_Ap_Hai_Van.xlsx');
             }
@@ -2846,16 +2809,16 @@
                     'Ngày sinh': r.dobStr,
                     'Tuổi': r.tuoi !== null && r.tuoi !== undefined ? r.tuoi : (getAge(r) ?? ''),
                     'Giới tính': r.gioiTinh,
-                    'Số ĐDCN/CCCD/CMND': r.cccd,
-                    'Họ và tên chủ hộ': r.chuHo || '',
-                    'SỐ HỘ': r.soHo || '',
+                    'Số ĐDCN/CCCD': r.cccd,
+                    'Chủ hộ': r.chuHo || '',
+                    'Hộ thứ': r.soHo || '',
                     'Mã hộ': r.maHo || r.hsct || '',
                     'Tổ': (r.toDanCu || '').replace(/^Tổ\s*/i, ''),
                     'Nơi thường trú': r.noiThuongTru,
                     'Nơi ở hiện tại': r.noiOHienTai,
                     'Họ tên cha': r.hoTenCha,
                     'Họ tên mẹ': r.hoTenMe,
-                    'SDT': r.sdt || '',
+                    'Số điện thoại': r.sdt || '',
                     'Nghề Nghiệp': r.ngheNghiep || '',
                     'Dân tộc': r.danToc || '',
                     'Tôn giáo': r.tonGiao || '',
@@ -2875,7 +2838,9 @@
                     'Tình trạng khảo sát': r.tinhTrangKS || '',
                     'Ghi chú': r.ghiChu || ''
                 }));
-                const ws = XLSX.utils.json_to_sheet(rows);
+                // 17 cột theo mẫu, các cột khác chỉ thêm khi có dữ liệu
+                const extra = Object.keys(rows[0] || {}).filter(k => !TEMPLATE_COLS.includes(k) && rows.some(x => x[k]));
+                const ws = buildSheet([...TEMPLATE_COLS, ...extra], rows);
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, 'DanCuHaiVan');
                 XLSX.writeFile(wb, filename);
@@ -3163,6 +3128,29 @@
                 return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
             }
 
+            function excelDate(v) {
+                const n = Number(v);
+                if (v && n > 3000 && n < 80000) {
+                    const d = XLSX.SSF.parse_date_code(n);
+                    return `${String(d.d).padStart(2, '0')}/${String(d.m).padStart(2, '0')}/${d.y}`;
+                }
+                return v;
+            }
+
+            // Bù số 0 đầu, mã hộ và chủ hộ còn thiếu
+            function completeImported(list) {
+                const heads = {};
+                list.forEach(r => {
+                    if (/^\d{10,11}$/.test(r.cccd)) r.cccd = r.cccd.padStart(12, '0');
+                    if (/^\d{9}$/.test(r.sdt)) r.sdt = '0' + r.sdt;
+                    const g = normalizeVi(r.gioiTinh);
+                    if (g === 'nam') r.gioiTinh = 'Nam'; else if (g === 'nu') r.gioiTinh = 'Nữ';
+                    r.hsct = r.maHo || (r.soHo ? `${r.toDanCu}-${r.soHo}` : '');
+                    if (r.hsct && normalizeVi(r.quanHe) === 'chu ho') heads[r.hsct] = r.chuHo || r.hoTen;
+                });
+                list.forEach(r => { if (!r.chuHo && heads[r.hsct]) r.chuHo = heads[r.hsct]; });
+            }
+
             // Excel Import Handler
             document.getElementById('excelImportInput').addEventListener('change', function(e) {
                 if (!requireAdmin()) { e.target.value = ''; return; }
@@ -3176,16 +3164,18 @@
                             type: 'array'
                         });
                         const ws = wb.Sheets[wb.SheetNames[0]];
-                        const rows = XLSX.utils.sheet_to_json(ws, {
-                            defval: ''
-                        });
+                        // Tự tìm hàng tiêu đề (mẫu có dòng tên danh sách ở trên)
+                        const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                        const headRow = grid.slice(0, 15).findIndex(g => g.some(c => ['ho va ten', 'ho ten'].includes(normalizeVi(String(c)).trim())));
+                        if (headRow < 0) { showToast('Không tìm thấy cột "Họ và tên" trong file.'); return; }
+                        const rows = XLSX.utils.sheet_to_json(ws, { defval: '', range: headRow });
                         if (!rows.length) {
                             showToast('File Excel không có dữ liệu.');
                             return;
                         }
                         const imported = rows.map( (row, i) => {
                             const getCol = (keys) => {
-                            const cols = Object.keys(row).map(k => [k, normalizeVi(k).replace(/\s+/g, ' ').trim()]);
+                            const cols = Object.keys(row).map(k => [k, normalizeVi(k).replace(/[^a-z0-9]+/g, ' ').trim()]);
                             // 1) khớp đúng tên cột, 2) khớp nguyên từ
                             let hit = null;
                             for (const t of keys) { hit = hit || cols.find(c => c[1] === t); }
@@ -3193,7 +3183,7 @@
                             return hit ? String(row[hit[0]] ?? '').trim() : '';
                         };
                             const hoTen = getCol(['ho va ten', 'ho ten']);
-                            const dobStr = getCol(['ngay sinh', 'nam sinh']);
+                            const dobStr = excelDate(getCol(['ngay sinh', 'nam sinh']));
                             const by = parseYearFromStr(dobStr);
                             const rawTo = getCol(['to dan cu', 'to']);
                             const toDanCu = /^\d+$/.test(rawTo) ? `Tổ ${parseInt(rawTo, 10)}` : rawTo;
@@ -3209,7 +3199,7 @@
                                 gioiTinh: getCol(['gioi tinh']),
                                 cccd: getCol(['ddcn', 'cccd', 'dinh danh', 'cmnd']),
                                 chuHo: getCol(['chu ho']),
-                                soHo: getCol(['so ho']),
+                                soHo: getCol(['so ho', 'ho thu']),
                                 maHo,
                                 hsct: maHo,
                                 toDanCu,
@@ -3237,8 +3227,8 @@
                                 tinhTrangKS,
                                 ghiChu: getCol(['ghi chu'])
                             };
-                        }
-                        ).filter(r => r.hoTen);
+                        }).filter(r => r.hoTen);
+                        completeImported(imported);
 
                         if (imported.length > 0 && (!allResidents.length || confirm(`Thay toàn bộ ${allResidents.length} nhân khẩu hiện có bằng ${imported.length} nhân khẩu trong file?`))) {
                             allResidents = imported;
