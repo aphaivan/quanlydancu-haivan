@@ -247,11 +247,14 @@
             </section>
             <!-- Global Quick Filter Bar -->
             <section id="globalFilterBar" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
-                <div class="flex flex-col md:grid md:grid-cols-6 gap-2.5 sm:gap-3">
-                    <div class="md:col-span-2 flex gap-2">
-                        <div class="relative flex-1 flex items-center">
+                <div class="flex flex-col md:grid md:grid-cols-4 gap-2.5 sm:gap-3">
+                    <div class="md:col-span-4 flex gap-2">
+                        <div class="flex-1 min-w-0 flex items-center">
+                            <div class="relative flex-1 min-w-0">
                             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input id="searchInput" type="text" placeholder="Nhập họ tên hoặc số CCCD..." class="w-full pl-9 pr-2 py-2.5 md:py-2 text-sm border border-slate-200 rounded-l-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"/>
+                            <input id="searchInput" type="text" autocomplete="off" aria-label="Tìm kiếm nhân khẩu" placeholder="Nhập họ tên hoặc số CCCD..." class="w-full pl-9 pr-10 py-2.5 md:py-2 text-sm border border-slate-200 rounded-l-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"/>
+                                <button id="searchClearBtn" type="button" onclick="clearSearch()" title="Xóa tên đang tìm" aria-label="Xóa tên đang tìm" class="hidden absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-xl leading-none text-slate-500 hover:text-rose-600 hover:bg-slate-100">&times;</button>
+                            </div>
                             <select id="searchScope" title="Phạm vi tìm kiếm" class="py-2.5 md:py-2 px-2 text-xs font-medium border border-l-0 border-slate-200 rounded-r-xl bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0">
                                 <option value="name_cccd">Tên &amp; CCCD</option>
                                 <option value="exact">Chính xác 100%</option>
@@ -2055,11 +2058,8 @@
             let currentHouseholdMembers = [];
             let currentHouseholdHsct = '';
             let inviteSignatureDataUrl = '';
-            let currentTab = 'overview';
             let currentPage = 1;
             let pageSize = 50;
-            let sortKey = 'stt';
-            let sortDir = 'asc';
             let currentReportKey = 'thuongTru';
             let viewMode = window.innerWidth < 768 ? 'card' : 'table';
             let userSetViewMode = false;
@@ -2171,6 +2171,7 @@
 
             function applyFilters() {
                 const qRaw = document.getElementById('searchInput').value.trim();
+                document.getElementById('searchClearBtn').classList.toggle('hidden', !document.getElementById('searchInput').value);
                 const q = normalizeVi(qRaw).replace(/\s+/g, ' ').trim();
                 const scope = document.getElementById('searchScope') ? document.getElementById('searchScope').value : 'name_cccd';
                 const fTo = document.getElementById('filterTo').value;
@@ -2314,33 +2315,14 @@
             }
 
             function sortFiltered() {
-                filteredResidents.sort( (a, b) => {
-                    let va = a[sortKey];
-                    let vb = b[sortKey];
-                    if (sortKey === 'stt' || sortKey === 'birthYear' || sortKey === 'tuoi') {
-                        va = va || 0;
-                        vb = vb || 0;
-                        return sortDir === 'asc' ? va - vb : vb - va;
-                    }
-                    if (sortKey === 'toDanCu') {
-                        const cmp = sortToNames(String(va || ''), String(vb || ''));
-                        return sortDir === 'asc' ? cmp : -cmp;
-                    }
-                    const cmp = String(va || '').localeCompare(String(vb || ''), 'vi');
-                    return sortDir === 'asc' ? cmp : -cmp;
-                }
-                );
+                filteredResidents.sort((a, b) => (a.stt || 0) - (b.stt || 0));
             }
 
-            function sortBy(key) {
-                if (sortKey === key) {
-                    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-                } else {
-                    sortKey = key;
-                    sortDir = 'asc';
-                }
-                sortFiltered();
-                renderTable();
+            function clearSearch() {
+                const inp = document.getElementById('searchInput');
+                inp.value = '';
+                applyFilters();
+                inp.focus();
             }
 
             function resetFilters() {
@@ -2733,8 +2715,6 @@
                         else if (stGroup === 'Tạm trú')
                             badgeCls = 'bg-amber-50 text-amber-700';
 
-                        const ksDone = (r.tinhTrangKS || '').toLowerCase().includes('đã khảo sát');
-                        const ksBadge = ksDone ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-500';
 
                         const isMatch = isHouseholdExpanded && exactMatchIds.has(r.id);
                         if (isHouseholdExpanded && (idx === 0 || (slice[idx - 1].hsct || slice[idx - 1].id) !== (r.hsct || r.id))) {
@@ -2749,8 +2729,6 @@
             </td>`;
                             tbody.appendChild(hhTr);
                         }
-
-                        const ynBadge = (v) => (v || '').trim().toLowerCase() === 'có' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-medium">Có</span>' : `<span class="text-slate-400">${escapeHtml(v || '—')}</span>`;
 
                         const tr = document.createElement('tr');
                         tr.className = isMatch ? 'bg-amber-50/70 hover:bg-amber-50 transition' : 'hover:bg-slate-50 transition';
@@ -3072,7 +3050,6 @@
             }
 
             function switchTab(tab) {
-                currentTab = tab;
                 document.getElementById('tabOverview').classList.toggle('hidden', tab !== 'overview');
                 document.getElementById('tabList').classList.toggle('hidden', tab !== 'list');
                 document.getElementById('tabReport').classList.toggle('hidden', tab !== 'report');
